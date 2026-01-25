@@ -33,6 +33,18 @@ if (form && input) {
 }
 function processUrl(value, path) {
   let url = value.trim();
+  
+  // Handle corroded:// URLs
+  if (url === "corroded://newtab") {
+    window.location.href = "/home";
+    return;
+  }
+  
+  if (url === "corroded://settings") {
+    window.location.href = "/config";
+    return;
+  }
+  
   const searchUrl = "https://duckduckgo.com/?q=";
 
   if (!isUrl(url)) {

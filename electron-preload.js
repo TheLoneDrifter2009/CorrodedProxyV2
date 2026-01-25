@@ -24,5 +24,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // System Audio Capture
   getSystemAudioSources: () => ipcRenderer.invoke('get-system-audio-sources'),
   startSystemAudioCapture: (sourceId) => ipcRenderer.invoke('start-system-audio-capture', sourceId),
-  getDefaultAudioDevice: () => ipcRenderer.invoke('get-default-audio-device')
+  getDefaultAudioDevice: () => ipcRenderer.invoke('get-default-audio-device'),
+  
+  // Window state
+  isWindowMaximized: () => ipcRenderer.invoke('is-window-maximized')
 });

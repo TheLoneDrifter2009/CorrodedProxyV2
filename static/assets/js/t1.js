@@ -113,6 +113,34 @@ window.addEventListener("load", () => {
     form.addEventListener("submit", async event => {
       event.preventDefault();
       const formValue = input.value.trim();
+      
+      // Handle corroded:// URLs
+      if (formValue === "corroded://newtab") {
+        const activeIframe = document.querySelector("#frame-container iframe.active");
+        if (activeIframe) {
+          activeIframe.src = "/home";
+          activeIframe.dataset.tabUrl = "/home";
+          input.value = "";
+        } else {
+          window.location.href = "/home";
+        }
+        dropdown.style.display = "none";
+        return;
+      }
+      
+      if (formValue === "corroded://settings") {
+        const activeIframe = document.querySelector("#frame-container iframe.active");
+        if (activeIframe) {
+          activeIframe.src = "/config";
+          activeIframe.dataset.tabUrl = "/config";
+          input.value = "corroded://settings";
+        } else {
+          window.location.href = "/config";
+        }
+        dropdown.style.display = "none";
+        return;
+      }
+      
       const url = isUrl(formValue) ? prependHttps(formValue) : `https://duckduckgo.com/?q=${formValue}`;
 
       // Add to search history
@@ -328,8 +356,18 @@ document.addEventListener("DOMContentLoaded", event => {
       if (window.electronAPI) {
         window.electronAPI.maximizeWindow();
         // Update icon based on window state
-        const icon = maximizeBtn.querySelector("i");
-        if (icon.classList.contains("fa-square")) {
+        updateMaximizeIcon();
+      }
+    });
+  }
+
+  // Function to update maximize/restore icon based on window state
+  async function updateMaximizeIcon() {
+    if (window.electronAPI && maximizeBtn) {
+      const isMaximized = await window.electronAPI.isWindowMaximized();
+      const icon = maximizeBtn.querySelector("i");
+      if (icon) {
+        if (isMaximized) {
           icon.classList.remove("fa-square");
           icon.classList.add("fa-clone");
         } else {
@@ -337,6 +375,22 @@ document.addEventListener("DOMContentLoaded", event => {
           icon.classList.add("fa-square");
         }
       }
+    }
+  }
+
+  // Update icon when window is resized or focus changes
+  if (window.electronAPI) {
+    // Check window state on load
+    setTimeout(updateMaximizeIcon, 100);
+    
+    // Update on window resize
+    window.addEventListener("resize", () => {
+      setTimeout(updateMaximizeIcon, 100);
+    });
+    
+    // Update when window gains focus (handles dragging to maximize)
+    window.addEventListener("focus", () => {
+      setTimeout(updateMaximizeIcon, 100);
     });
   }
 

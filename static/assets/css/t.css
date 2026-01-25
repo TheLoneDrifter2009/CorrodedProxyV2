@@ -98,7 +98,7 @@ body {
    height: 0.25vw;
    min-height: 50px;
    padding: 0 25px;
-   background: var(--background-settings);
+   background: var(--background-color);
    box-sizing: border-box;
    transition: 0.35s ease;
    z-index: 100;
@@ -212,6 +212,8 @@ body {
    border-radius: 5px;
    margin: 0 auto;
    transition: 0.3s;
+   background: var(--background-settings);
+   padding: 5px;
 }
 
 .bar:focus {

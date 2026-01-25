@@ -288,6 +288,13 @@ ipcMain.handle("get-default-audio-device", async () => {
   }
 });
 
+ipcMain.handle("is-window-maximized", () => {
+  if (mainWindow) {
+    return mainWindow.isMaximized();
+  }
+  return false;
+});
+
 app.whenReady().then(createWindow);
 
 app.on("window-all-closed", () => {
