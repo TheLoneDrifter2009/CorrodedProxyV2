@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="X-Frame-Options" content="SAMEORIGIN" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="shortcut icon" id="tab-favicon" href="favicon.png" />
+  <title id="t">Home</title>
+  <link rel="stylesheet" href="/assets/css/global.css?v=6" />
+  <link rel="stylesheet" href="/assets/css/t.css?v=02" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script>
+    window.addEventListener("resize", navigator.keyboard.lock(["Escape"]));
+  </script>
+</head>
+
+<body id="no">
+  <nav class="nav" id="right-side-nav">
+    <div class="left-side-nav">
+      <ul id="tab-list"></ul>
+      <button title="add-tab" id="add-tab">
+        <i class="fa-solid fa-plus"></i>
+      </button>
+    </div>
+    <div class="drag-area" id="drag-area"></div>
+    <div class="window-controls">
+      <button title="Minimize" id="minimize-button" class="window-control-btn">
+        <i class="fa-solid fa-minus"></i>
+      </button>
+      <button title="Maximize/Restore" id="maximize-button" class="window-control-btn">
+        <i class="fa-regular fa-square"></i>
+      </button>
+      <button title="Close" id="close-button" class="window-control-btn close-btn">
+        <i class="fa-solid fa-times"></i>
+      </button>
+    </div>
+  </nav>
+  <div class="nav-bar">
+    <div class="nav-container">
+      <div class="nav-left">
+        <button title="Home Page" id="home-page" class="nav-button" onclick="Home()">
+          <i class="fa-solid fa-house"></i>
+        </button>
+        <button title="Back Arrow" class="nav-button" onclick="goBack()">
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <button title="Forward Arrow" class="nav-button" onclick="goForward()">
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+        <button title="Reload" onclick="reload()" class="nav-button">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+        <form id="fv" class="navpost" method="POST">
+          <input id="iv" class="bar" placeholder="Search or enter a new URL" type="text" />
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="frame-container" id="frame-container"></div>
+  <script src="assets/js/t1.js"></script>
+  <script src="./assets/mathematics/bundle.js?v=2025-04-15"></script>
+  <script src="./assets/mathematics/config.js?v=2025-04-15"></script>
+  <script src="/assets/js/m1.js"></script>
+</body>
+
+</html>

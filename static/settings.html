@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="X-Frame-Options" content="SAMEORIGIN" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="shortcut icon" id="tab-favicon" href="favicon.png" />
+  <title id="t">Settings</title>
+  <link rel="stylesheet" id="global" href="/assets/css/global.css?v=6" />
+  <link rel="stylesheet" href="/assets/css/container.css?v=2" />
+  <link rel="stylesheet" href="/assets/css/nav.css?v=01" />
+  <link rel="stylesheet" href="/assets/css/settings.css?v=06" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6840529569014734"
+    crossorigin="anonymous"></script>
+
+</head>
+
+<body>
+  <div class="f-nav"></div>
+  <div class="main">
+    <div class="settings-container">
+      <div class="settings-card">
+        <h3>Particles</h3>
+        <p>
+          Add the particles that are from the previous version to the new
+          site.
+        </p>
+        <label class="switch">
+          <input type="checkbox" class="slider-checkbox" id="2" />
+          <span class="slider-round"></span>
+        </label>
+      </div>
+      <div class="settings-card">
+        <h3>Themes!</h3>
+        <p>Pick from a variety of themes to customize your experience.</p>
+        <div class="theme-selector">
+          <div class="theme-option" data-theme="Default" onclick="themeChange('Default')" title="Default">
+            <div class="theme-preview default-theme"></div>
+            <span class="theme-name">Default</span>
+          </div>
+          <div class="theme-option" data-theme="Inverted" onclick="themeChange('Inverted')" title="Inverted">
+            <div class="theme-preview inverted-theme"></div>
+            <span class="theme-name">Inverted</span>
+          </div>
+        </div>
+      </div>
+      <div class="settings-card">
+        <h3>Save Data Management</h3>
+        <p>Export your CorrodedProxy data on this site and import it on another site.
+          This is useful because this site might be blocked in the future,
+          but you don't want to lose your save data.
+        </p>
+        <p id="warning">Importing a save file will overwrite your current saves!</p>
+        <button class="key-button" value="Export" onclick="exportSaveData();">Export Save</button>
+        <button class="key-button" value="Import" onclick="importSaveData();">Import Save</button>
+      </div>
+    </div>
+  </div>
+  <script src="/assets/js/m1.js"></script>
+  <script src="/assets/js/s1.js"></script>
+</body>
+
+</html>

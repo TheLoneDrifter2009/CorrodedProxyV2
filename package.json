@@ -1,0 +1,70 @@
+{
+  "name": "corrodedproxy",
+  "version": "5.2.5",
+  "description": "CorrodedProxy web proxy application",
+  "type": "module",
+  "engines": {
+    "npm": ">=7.0.0",
+    "node": ">=16.0.0"
+  },
+  "main": "electron-main.cjs",
+  "scripts": {
+    "start": "node index.js",
+    "electron": "electron .",
+    "electron-dev": "electron . --dev",
+    "build": "electron-builder",
+    "build-win": "electron-builder --win",
+    "build-mac": "electron-builder --mac",
+    "build-linux": "electron-builder --linux",
+    "format": "biome format --write .",
+    "precommit": "pnpm run format && biome check --write .",
+    "lint": "biome lint --write ."
+  },
+  "author": "VoltacceptYT, VoltaTECH",
+  "license": "GPL-3.0-or-later",
+  "dependencies": {
+    "@nebula-services/bare-server-node": "^2.0.4",
+    "chalk": "^5.4.1",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.0",
+    "express": "^4.21.2",
+    "express-basic-auth": "^1.2.1",
+    "mime": "^4.1.0",
+    "node-fetch": "^3.3.2"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.2.2",
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "com.corrodedproxy.app",
+    "productName": "CorrodedProxy",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron-main.cjs",
+      "electron-preload.js",
+      "config.js",
+      "static/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.utilities",
+      "target": "dmg"
+    },
+    "win": {
+      "target": "dir",
+      "icon": "static/favicon.ico"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Utility"
+    },
+    "npmRebuild": false,
+    "nodeGypRebuild": false
+  }
+}

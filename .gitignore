@@ -1,0 +1,9 @@
+node_modules
+.idea
+.DS_Store
+.hintrc
+.gitpod.yml 
+.env
+dist/
+.windsurf/
+.vscode/
