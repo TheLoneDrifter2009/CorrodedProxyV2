@@ -1,14 +1,125 @@
 // tabs.js
 window.addEventListener("load", () => {
   navigator.serviceWorker.register("../sw.js?v=2025-04-15", { scope: "/a/" });
+
+  // Search history functionality
   const form = document.getElementById("fv");
   const input = document.getElementById("iv");
+  const dropdown = document.getElementById("search-history-dropdown");
+
+  // Load search history from localStorage
+  function loadSearchHistory() {
+    const history = JSON.parse(localStorage.getItem("searchHistory") || "[]");
+    return history.slice(0, 10); // Keep only last 10 items
+  }
+
+  // Save search history to localStorage
+  function saveSearchHistory(history) {
+    localStorage.setItem("searchHistory", JSON.stringify(history));
+  }
+
+  // Add item to search history
+  function addToSearchHistory(query) {
+    if (!query || query.trim() === "") return;
+
+    let history = loadSearchHistory();
+    // Remove existing entry if it exists
+    history = history.filter(item => item !== query);
+    // Add to beginning
+    history.unshift(query);
+    // Keep only last 10 items
+    history = history.slice(0, 10);
+    saveSearchHistory(history);
+  }
+
+  // Remove item from search history
+  function removeFromSearchHistory(query) {
+    let history = loadSearchHistory();
+    history = history.filter(item => item !== query);
+    saveSearchHistory(history);
+    showSearchHistory();
+  }
+
+  // Show search history dropdown
+  function showSearchHistory() {
+    const history = loadSearchHistory();
+    const currentValue = input.value.trim();
+
+    if (history.length === 0 && !currentValue) {
+      dropdown.style.display = "none";
+      return;
+    }
+
+    dropdown.innerHTML = "";
+
+    if (history.length === 0 && currentValue) {
+      const emptyItem = document.createElement("div");
+      emptyItem.className = "search-history-empty";
+      emptyItem.textContent = "No search history";
+      dropdown.appendChild(emptyItem);
+    } else {
+      history.forEach(item => {
+        const historyItem = document.createElement("div");
+        historyItem.className = "search-history-item";
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "search-history-text";
+        textSpan.textContent = item;
+
+        const removeBtn = document.createElement("span");
+        removeBtn.className = "search-history-remove";
+        removeBtn.innerHTML = "&#10005;";
+        removeBtn.onclick = e => {
+          e.stopPropagation();
+          removeFromSearchHistory(item);
+        };
+
+        historyItem.appendChild(textSpan);
+        historyItem.appendChild(removeBtn);
+
+        historyItem.onclick = () => {
+          input.value = item;
+          dropdown.style.display = "none";
+          form.dispatchEvent(new Event("submit"));
+        };
+
+        dropdown.appendChild(historyItem);
+      });
+    }
+
+    dropdown.style.display = "block";
+  }
+
+  // Hide search history dropdown
+  function hideSearchHistory() {
+    setTimeout(() => {
+      dropdown.style.display = "none";
+    }, 200); // Small delay to allow clicking on history items
+  }
+
+  // Event listeners for search history
+  input.addEventListener("focus", showSearchHistory);
+  input.addEventListener("input", showSearchHistory);
+  input.addEventListener("blur", hideSearchHistory);
+
+  // Hide dropdown when clicking outside
+  document.addEventListener("click", e => {
+    if (!form.contains(e.target)) {
+      dropdown.style.display = "none";
+    }
+  });
+
   if (form && input) {
     form.addEventListener("submit", async event => {
       event.preventDefault();
       const formValue = input.value.trim();
       const url = isUrl(formValue) ? prependHttps(formValue) : `https://duckduckgo.com/?q=${formValue}`;
+
+      // Add to search history
+      addToSearchHistory(formValue);
+
       processUrl(url);
+      dropdown.style.display = "none";
     });
   }
   function processUrl(url) {
@@ -414,7 +525,14 @@ function Load() {
       document.getElementById("iv").value = decodedValue;
     } else {
       const websitePath = website.replace(window.location.origin, "");
-      document.getElementById("iv").value = websitePath;
+      // Display corroded://settings for /config path
+      if (websitePath === "/config") {
+        document.getElementById("iv").value = "corroded://settings";
+      } else if (websitePath === "/home") {
+        document.getElementById("iv").value = "";
+      } else {
+        document.getElementById("iv").value = websitePath;
+      }
       localStorage.setItem("decoded", websitePath);
     }
   }
