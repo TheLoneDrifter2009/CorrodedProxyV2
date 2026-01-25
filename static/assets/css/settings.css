@@ -8,6 +8,11 @@ body {
    overflow-x: hidden;
 }
 
+/* Hide navigation bar on settings page */
+body .f-nav {
+   display: none !important;
+}
+
 .settings-container {
    display: flex;
    flex-wrap: wrap;

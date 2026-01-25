@@ -176,6 +176,21 @@ body {
    transform: translateX(-20%);
 }
 
+/* Settings button spinning animation */
+#settings-btn:hover i {
+   animation: spin 0.5s;
+   animation-timing-function: cubic-bezier(0, 1.04, 0.91, 0.99);
+}
+
+@keyframes spin {
+   from {
+      transform: rotate(0deg);
+   }
+   to {
+      transform: rotate(360deg);
+   }
+}
+
 .fullscreen .nav-bar {
    display: none;
 }

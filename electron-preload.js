@@ -19,5 +19,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   stopDrag: () => ipcRenderer.invoke('stop-drag'),
   
   // App restart
-  restart: () => ipcRenderer.invoke('restart-app')
+  restart: () => ipcRenderer.invoke('restart-app'),
+  
+  // System Audio Capture
+  getSystemAudioSources: () => ipcRenderer.invoke('get-system-audio-sources'),
+  startSystemAudioCapture: (sourceId) => ipcRenderer.invoke('start-system-audio-capture', sourceId),
+  getDefaultAudioDevice: () => ipcRenderer.invoke('get-default-audio-device')
 });

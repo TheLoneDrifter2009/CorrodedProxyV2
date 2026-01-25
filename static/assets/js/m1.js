@@ -12,6 +12,15 @@ try {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  // Initialize Particle System if enabled
+  if (localStorage.getItem("particle-system") === "true") {
+    setTimeout(() => {
+      if (typeof initAudioVisualizer === 'function') {
+        initAudioVisualizer();
+      }
+    }, 1000);
+  }
+
   // Blocked Hostnames Check
 
   const nav = document.querySelector(".f-nav");

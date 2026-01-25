@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain } = require("electron");
+const { app, BrowserWindow, Menu, ipcMain, desktopCapturer } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const http = require("http");
@@ -223,6 +223,69 @@ ipcMain.handle("restart-app", () => {
   // Restart the application
   app.relaunch();
   app.exit();
+});
+
+// System Audio Capture Handlers
+ipcMain.handle("get-system-audio-sources", async () => {
+  try {
+    const sources = await desktopCapturer.getSources({
+      types: ['audio'],
+      thumbnailSize: { width: 0, height: 0 }
+    });
+    return sources.map(source => ({
+      id: source.id,
+      name: source.name,
+      appIcon: source.appIcon
+    }));
+  } catch (error) {
+    console.error('Error getting system audio sources:', error);
+    return [];
+  }
+});
+
+ipcMain.handle("start-system-audio-capture", async (event, sourceId) => {
+  try {
+    const sources = await desktopCapturer.getSources({
+      types: ['audio'],
+      thumbnailSize: { width: 0, height: 0 }
+    });
+    
+    const audioSource = sources.find(source => source.id === sourceId);
+    if (!audioSource) {
+      throw new Error('Audio source not found');
+    }
+    
+    // Return the source information for the renderer to use
+    return {
+      success: true,
+      source: audioSource
+    };
+  } catch (error) {
+    console.error('Error starting system audio capture:', error);
+    return { success: false, error: error.message };
+  }
+});
+
+ipcMain.handle("get-default-audio-device", async () => {
+  try {
+    const sources = await desktopCapturer.getSources({
+      types: ['audio'],
+      thumbnailSize: { width: 0, height: 0 }
+    });
+    
+    // Return the first available audio source (usually default system audio)
+    if (sources.length > 0) {
+      return {
+        success: true,
+        source: sources[0]
+      };
+    } else {
+      return { success: false, error: 'No audio sources found' };
+    }
+  } catch (error) {
+    console.error('Error getting default audio device:', error);
+    return { success: false, error: error.message };
+  }
 });
 
 app.whenReady().then(createWindow);

@@ -107,22 +107,28 @@ function redirectToMainDomain() {
 }
 
 
-// Particles
-const switches = document.getElementById("2");
+// Particle System
+const particleSystemSwitch = document.getElementById("particle-system");
 
-if (window.localStorage.getItem("particles") !== "") {
-  if (window.localStorage.getItem("particles") === "true") {
-    switches.checked = true;
+if (window.localStorage.getItem("particle-system") !== "") {
+  if (window.localStorage.getItem("particle-system") === "true") {
+    particleSystemSwitch.checked = true;
   } else {
-    switches.checked = false;
+    particleSystemSwitch.checked = false;
   }
 }
 
-switches.addEventListener("change", event => {
+particleSystemSwitch.addEventListener("change", event => {
   if (event.currentTarget.checked) {
-    window.localStorage.setItem("particles", "true");
+    window.localStorage.setItem("particle-system", "true");
+    if (typeof initAudioVisualizer === 'function') {
+      initAudioVisualizer();
+    }
   } else {
-    window.localStorage.setItem("particles", "false");
+    window.localStorage.setItem("particle-system", "false");
+    if (typeof stopAudioVisualizer === 'function') {
+      stopAudioVisualizer();
+    }
   }
 });
 

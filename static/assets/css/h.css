@@ -4,6 +4,11 @@
    align-items: center;
 }
 
+/* Hide navigation bar on new tab page */
+body.center .f-nav {
+   display: none !important;
+}
+
 .title {
    font-size: 10vh;
    color: var(--text-primary);
