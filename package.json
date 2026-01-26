@@ -1,6 +1,6 @@
 {
   "name": "corrodedproxy",
-  "version": "2.0",
+  "version": "2.0.0",
   "description": "CorrodedProxy web proxy application",
   "type": "module",
   "engines": {

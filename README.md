@@ -1,4 +1,4 @@
-**Version: 2.0**  
+**Version: 2.0.0**  
 **Author: VoltacceptYT, VoltaTECH**  
 **License: GPL-3.0-or-later**
 
