@@ -29,6 +29,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Window state
   isWindowMaximized: () => ipcRenderer.invoke('is-window-maximized'),
   
+  // Discord RPC
+  setDiscordRpcEnabled: (enabled) => ipcRenderer.invoke('set-discord-rpc-enabled', enabled),
+  getDiscordRpcStatus: () => ipcRenderer.invoke('get-discord-rpc-status'),
+  
   // Context menu functionality
   savePage: () => ipcRenderer.invoke('save-page'),
   showContextMenu: (x, y) => ipcRenderer.invoke('show-context-menu', { x, y }),

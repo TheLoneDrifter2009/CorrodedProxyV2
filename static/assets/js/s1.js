@@ -132,6 +132,37 @@ particleSystemSwitch.addEventListener("change", event => {
   }
 });
 
+// Discord RPC Setting
+const discordRpcSwitch = document.getElementById("discord-rpc");
+
+if (window.localStorage.getItem("discord-rpc") !== "") {
+  if (window.localStorage.getItem("discord-rpc") === "true") {
+    discordRpcSwitch.checked = true;
+  } else {
+    discordRpcSwitch.checked = false;
+  }
+} else {
+  // Default to on
+  window.localStorage.setItem("discord-rpc", "true");
+  discordRpcSwitch.checked = true;
+}
+
+discordRpcSwitch.addEventListener("change", async event => {
+  if (event.currentTarget.checked) {
+    window.localStorage.setItem("discord-rpc", "true");
+    // Notify main process to enable Discord RPC
+    if (window.electronAPI && window.electronAPI.setDiscordRpcEnabled) {
+      await window.electronAPI.setDiscordRpcEnabled(true);
+    }
+  } else {
+    window.localStorage.setItem("discord-rpc", "false");
+    // Notify main process to disable Discord RPC
+    if (window.electronAPI && window.electronAPI.setDiscordRpcEnabled) {
+      await window.electronAPI.setDiscordRpcEnabled(false);
+    }
+  }
+});
+
 function exportSaveData() {
   function getCookies() {
     const cookies = document.cookie.split("; ");

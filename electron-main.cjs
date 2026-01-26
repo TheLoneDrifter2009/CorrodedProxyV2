@@ -9,6 +9,7 @@ const cors = require("cors");
 const basicAuth = require("express-basic-auth");
 const mime = require("mime");
 const fetch = require("node-fetch");
+const DiscordRPC = require('discord-rpc');
 
 let mainWindow;
 let server;
@@ -20,6 +21,69 @@ let downloadIdCounter = 0;
 // Window state management
 const windowStatePath = path.join(__dirname, "winstate.vtcfg");
 let windowState;
+
+// Discord RPC setup
+const clientId = '1465387697899307169';
+let rpcClient;
+let rpcReady = false;
+
+// Discord RPC functions
+function initializeDiscordRPC() {
+  try {
+    console.log('Initializing Discord RPC...');
+    rpcClient = new DiscordRPC.Client({ transport: 'ipc' });
+    
+    rpcClient.on('ready', () => {
+      console.log('Discord RPC ready event fired');
+      rpcReady = true; // Set flag when RPC is ready
+      updateDiscordActivity(); // Call updateDiscordActivity when RPC is ready
+    });
+
+    rpcClient.on('disconnected', () => {
+      console.log('Discord RPC disconnected');
+      rpcReady = false; // Reset flag on disconnect
+    });
+    
+    rpcClient.on('error', (error) => {
+      console.error('Discord RPC error:', error);
+    });
+    
+    rpcClient.login({ clientId }).then(() => {
+      console.log('Discord RPC login successful');
+    }).catch(error => {
+      console.error('Discord RPC login failed:', error);
+    });
+  } catch (error) {
+    console.log('Discord RPC not available:', error.message);
+  }
+}
+
+function updateDiscordActivity() {
+  console.log(`Checking rpcReady state: ${rpcReady}`);
+  if (!rpcClient || !rpcReady) {
+    console.log('Discord RPC not ready, skipping activity update');
+    return;
+  }
+  
+  try {
+    console.log('Updating Discord activity...');
+    rpcClient.setActivity({
+      details: 'Browsing the web securely',
+      largeImageKey: 'corrodedproxy_logo',
+      largeImageText: 'CorrodedProxyV2',
+      startTimestamp: Date.now(),
+      buttons: [
+        {
+          label: 'Get CorrodedProxyV2',
+          url: 'https://github.com/Voltarian-Technologies/CorrodedProxyV2/releases/latest'
+        }
+      ]
+    });
+    console.log('Discord activity updated successfully');
+  } catch (error) {
+    console.log('Failed to update Discord activity:', error.message);
+  }
+}
 
 function loadWindowState() {
   try {
@@ -117,6 +181,22 @@ function createWindow() {
 
   // Start the integrated Express server
   startServer();
+
+  // Initialize Discord RPC based on setting
+  // Check if Discord RPC is enabled (default to true)
+  mainWindow.webContents.executeJavaScript(`
+    localStorage.getItem('discord-rpc') !== 'false'
+  `).then(enabled => {
+    if (enabled) {
+      console.log('Discord RPC is enabled, initializing...');
+      initializeDiscordRPC();
+    } else {
+      console.log('Discord RPC is disabled by user setting');
+    }
+  }).catch(error => {
+    console.log('Error checking Discord RPC setting, defaulting to enabled:', error);
+    initializeDiscordRPC();
+  });
 
   // Remove the default menu
   Menu.setApplicationMenu(null);
@@ -461,6 +541,33 @@ ipcMain.handle("is-window-maximized", () => {
     return mainWindow.isMaximized();
   }
   return false;
+});
+
+// Discord RPC handlers
+ipcMain.handle("set-discord-rpc-enabled", async (event, enabled) => {
+  if (enabled) {
+    console.log('Enabling Discord RPC...');
+    initializeDiscordRPC();
+  } else {
+    console.log('Disabling Discord RPC...');
+    if (rpcClient) {
+      try {
+        rpcClient.destroy();
+        rpcClient = null;
+        rpcReady = false;
+      } catch (error) {
+        console.error('Error destroying Discord RPC client:', error);
+      }
+    }
+  }
+  return { success: true };
+});
+
+ipcMain.handle("get-discord-rpc-status", () => {
+  return {
+    enabled: rpcClient !== null,
+    ready: rpcReady
+  };
 });
 
 app.whenReady().then(() => {
