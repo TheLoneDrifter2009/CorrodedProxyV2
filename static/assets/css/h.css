@@ -62,7 +62,7 @@ body.center .f-nav {
 input {
    padding: 20px;
    width: 550px;
-   border-radius: 5px;
+   border-radius: 50px;
    background: var(--background-column);
    text-align: center;
    font-size: 24px;

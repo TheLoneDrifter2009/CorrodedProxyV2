@@ -23,13 +23,7 @@
   <div id="particles-js">
     <script rel="preload" src="https://cdn.jsdelivr.net/particles.js/2.0.0/"></script>
     <div class="main">
-      <h1 class="title">&#67;&#111;&#114;&#114;&#111;&#100;&#101;&#100;</h1>
-      <p id="splash"></p>
-      <div class="search-container">
-        <form id="fv" method="POST">
-          <input id="iv" class="search-home" placeholder="Search or enter a URL" type="text" />
-        </form>
-      </div>
+      <p id="splash"><h1 class="title">&#67;&#111;&#114;&#114;&#111;&#100;&#101;&#100;</h1></p>
     </div>
   </div>
   <!-- Context Menu -->
@@ -64,15 +58,6 @@
   <script src="/assets/js/m1.js"></script>
   <script src="/assets/js/particle-system.js"></script>
   <script src="/assets/js/context-menu.js"></script>
-  <script>
-    // Clear search bar when newtab loads
-    document.addEventListener("DOMContentLoaded", () => {
-      const searchInput = document.getElementById("iv");
-      if (searchInput) {
-        searchInput.value = "";
-      }
-    });
-  </script>
 </body>
 
 </html>
