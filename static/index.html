@@ -11,6 +11,8 @@
   <title id="t">Home</title>
   <link rel="stylesheet" href="/assets/css/global.css?v=6" />
   <link rel="stylesheet" href="/assets/css/t.css?v=02" />
+  <link rel="stylesheet" href="/assets/css/context-menu.css?v=01" />
+  <link rel="stylesheet" href="/assets/css/downloads.css?v=01" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <script>
     window.addEventListener("resize", navigator.keyboard.lock(["Escape"]));
@@ -20,24 +22,24 @@
 <body id="no">
   <nav class="nav" id="right-side-nav">
     <button title="Settings" id="settings-btn" class="nav-button" onclick="openSettings()">
-      <i class="fa-solid fa-gear"></i>
+      <i class="fas fa-gear"></i>
     </button>
     <div class="left-side-nav">
       <ul id="tab-list"></ul>
       <button title="add-tab" id="add-tab">
-        <i class="fa-solid fa-plus"></i>
+        <i class="fas fa-plus"></i>
       </button>
     </div>
     <div class="drag-area" id="drag-area"></div>
     <div class="window-controls">
       <button title="Minimize" id="minimize-button" class="window-control-btn">
-        <i class="fa-solid fa-minus"></i>
+        <i class="fas fa-minus"></i>
       </button>
       <button title="Maximize/Restore" id="maximize-button" class="window-control-btn">
         <i class="fa-regular fa-square"></i>
       </button>
       <button title="Close" id="close-button" class="window-control-btn close-btn">
-        <i class="fa-solid fa-times"></i>
+        <i class="fas fa-close"></i>
       </button>
     </div>
   </nav>
@@ -45,16 +47,16 @@
     <div class="nav-container">
       <div class="nav-left">
         <button title="Home Page" id="home-page" class="nav-button" onclick="Home()">
-          <i class="fa-solid fa-house"></i>
+          <i class="fas fa-house"></i>
         </button>
         <button title="Back Arrow" class="nav-button" onclick="goBack()">
-          <i class="fa-solid fa-arrow-left"></i>
+          <i class="fas fa-arrow-left"></i>
         </button>
         <button title="Forward Arrow" class="nav-button" onclick="goForward()">
-          <i class="fa-solid fa-arrow-right"></i>
+          <i class="fas fa-arrow-right"></i>
         </button>
         <button title="Reload" onclick="reload()" class="nav-button">
-          <i class="fa-solid fa-rotate-right"></i>
+          <i class="fas fa-rotate-right"></i>
         </button>
         <form id="fv" class="navpost" method="POST">
           <input id="iv" class="bar" placeholder="Search or enter a new URL" type="text" />
@@ -67,10 +69,37 @@
     </div>
   </div>
   <div class="frame-container" id="frame-container"></div>
+
+  <!-- Context Menu -->
+  <div id="context-menu" class="context-menu hidden">
+    <div class="context-menu-item" data-action="back">
+      <i class="fas fa-arrow-left"></i>
+      <span>Back</span>
+    </div>
+    <div class="context-menu-item" data-action="forward">
+      <i class="fas fa-arrow-right"></i>
+      <span>Forward</span>
+    </div>
+    <div class="context-menu-item" data-action="reload">
+      <i class="fas fa-rotate-right"></i>
+      <span>Reload</span>
+    </div>
+    <div class="context-menu-separator"></div>
+    <div class="context-menu-item" data-action="inspect">
+      <i class="fas fa-magnifying-glass"></i>
+      <span>Inspect</span>
+    </div>
+    <div class="context-menu-separator"></div>
+    <div class="context-menu-item" data-action="settings">
+      <i class="fas fa-cog"></i>
+      <span>Settings</span>
+    </div>
+  </div>
   <script src="assets/js/t1.js"></script>
   <script src="./assets/mathematics/bundle.js?v=2025-04-15"></script>
   <script src="./assets/mathematics/config.js?v=2025-04-15"></script>
   <script src="/assets/js/m1.js"></script>
+  <script src="/assets/js/context-menu.js"></script>
 </body>
 
 </html>

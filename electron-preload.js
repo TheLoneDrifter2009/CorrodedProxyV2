@@ -27,5 +27,35 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getDefaultAudioDevice: () => ipcRenderer.invoke('get-default-audio-device'),
   
   // Window state
-  isWindowMaximized: () => ipcRenderer.invoke('is-window-maximized')
+  isWindowMaximized: () => ipcRenderer.invoke('is-window-maximized'),
+  
+  // Context menu functionality
+  savePage: () => ipcRenderer.invoke('save-page'),
+  showContextMenu: (x, y) => ipcRenderer.invoke('show-context-menu', { x, y }),
+  hideContextMenu: () => ipcRenderer.invoke('hide-context-menu'),
+  
+  // Download event listeners
+  onDownloadStarted: (callback) => {
+    ipcRenderer.on('download-started', (event, download) => callback(download));
+  },
+  
+  onDownloadProgress: (callback) => {
+    ipcRenderer.on('download-progress', (event, download) => callback(download));
+  },
+  
+  onDownloadCompleted: (callback) => {
+    ipcRenderer.on('download-completed', (event, download) => callback(download));
+  },
+  
+  onCloseDownloadingTab: (callback) => {
+    ipcRenderer.on('close-downloading-tab', (event) => callback());
+  },
+  
+  // Remove download listeners
+  removeAllDownloadListeners: () => {
+    ipcRenderer.removeAllListeners('download-started');
+    ipcRenderer.removeAllListeners('download-progress');
+    ipcRenderer.removeAllListeners('download-completed');
+    ipcRenderer.removeAllListeners('close-downloading-tab');
+  }
 });

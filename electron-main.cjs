@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain, desktopCapturer } = require("electron");
+const { app, BrowserWindow, Menu, ipcMain, desktopCapturer, session, dialog } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const http = require("http");
@@ -12,6 +12,51 @@ const fetch = require("node-fetch");
 
 let mainWindow;
 let server;
+
+// Download management
+const downloads = new Map(); // Store active downloads
+let downloadIdCounter = 0;
+
+// Window state management
+const windowStatePath = path.join(__dirname, "winstate.vtcfg");
+let windowState;
+
+function loadWindowState() {
+  try {
+    const data = fs.readFileSync(windowStatePath, "utf8");
+    windowState = JSON.parse(data);
+  } catch (error) {
+    // Default window state if file doesn't exist or is invalid
+    windowState = {
+      width: 1200,
+      height: 800,
+      x: undefined,
+      y: undefined,
+      isMaximized: false,
+    };
+  }
+}
+
+function saveWindowState() {
+  if (!mainWindow) return;
+
+  const bounds = mainWindow.getBounds();
+  const isMaximized = mainWindow.isMaximized();
+
+  windowState = {
+    width: bounds.width,
+    height: bounds.height,
+    x: bounds.x,
+    y: bounds.y,
+    isMaximized: isMaximized,
+  };
+
+  try {
+    fs.writeFileSync(windowStatePath, JSON.stringify(windowState, null, 2));
+  } catch (error) {
+    console.error("Failed to save window state:", error);
+  }
+}
 
 // Load config
 const configPath = path.join(__dirname, "config.js");
@@ -31,9 +76,13 @@ try {
 }
 
 function createWindow() {
+  loadWindowState();
+
   mainWindow = new BrowserWindow({
-    width: 1200,
-    height: 800,
+    width: windowState.width,
+    height: windowState.height,
+    x: windowState.x,
+    y: windowState.y,
     minWidth: 800,
     minHeight: 600,
     frame: false,
@@ -44,8 +93,26 @@ function createWindow() {
       enableRemoteModule: false,
       webSecurity: true,
       preload: path.join(__dirname, "electron-preload.js"),
+      // Clear cache and fix disk issues
+      partition: "persist:corrodedproxy",
     },
     icon: path.join(__dirname, "static", "favicon.ico"),
+  });
+
+  // Setup download handling for this window's session
+  setupDownloadHandlers(mainWindow.webContents.session);
+
+  // Handle disk cache errors - only clear cache if load fails
+  mainWindow.webContents.on("did-fail-load", (event, errorCode, errorDescription) => {
+    if (errorCode === -2) {
+      // Connection refused - clear cache and retry
+      console.log("Load failed, clearing cache and retrying...");
+      mainWindow.webContents.session.clearCache(() => {
+        setTimeout(() => {
+          mainWindow.reload();
+        }, 1000);
+      });
+    }
   });
 
   // Start the integrated Express server
@@ -54,11 +121,112 @@ function createWindow() {
   // Remove the default menu
   Menu.setApplicationMenu(null);
 
+  // Restore maximized state after window is shown
+  if (windowState.isMaximized) {
+    mainWindow.maximize();
+  }
+
+  // Save window state on resize, move, and maximize/unmaximize
+  mainWindow.on("resize", () => saveWindowState());
+  mainWindow.on("move", () => saveWindowState());
+  mainWindow.on("maximize", () => saveWindowState());
+  mainWindow.on("unmaximize", () => saveWindowState());
+
   mainWindow.on("closed", () => {
     if (server) {
       server.close();
     }
     mainWindow = null;
+  });
+}
+
+// Download management functions
+function setupDownloadHandlers(session) {
+  // Listen for download events
+  session.on('will-download', (event, item, webContents) => {
+    const downloadId = ++downloadIdCounter;
+    let downloadPath = path.join(app.getPath('downloads'), item.getFilename());
+    
+    // Handle duplicate filenames
+    let finalPath = downloadPath;
+    let counter = 1;
+    const ext = path.extname(item.getFilename());
+    const name = path.basename(item.getFilename(), ext);
+    
+    while (fs.existsSync(finalPath)) {
+      finalPath = path.join(app.getPath('downloads'), `${name} (${counter})${ext}`);
+      counter++;
+    }
+    
+    // Set the save path
+    item.setSavePath(finalPath);
+    
+    // Send message to renderer to close the tab that initiated this download
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('close-downloading-tab');
+    }
+    
+    // Create download object to track progress
+    const download = {
+      id: downloadId,
+      filename: path.basename(finalPath),
+      totalBytes: item.getTotalBytes(),
+      receivedBytes: 0,
+      state: 'progressing',
+      savePath: finalPath,
+      speed: 0,
+      lastBytes: 0,
+      lastTime: Date.now()
+    };
+    
+    downloads.set(downloadId, download);
+    
+    // Send initial download started event to renderer
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('download-started', download);
+    }
+    
+    // Listen for download updates
+    item.on('updated', (event, state) => {
+      const download = downloads.get(downloadId);
+      if (!download) return;
+      
+      download.state = state;
+      download.receivedBytes = item.getReceivedBytes();
+      
+      // Calculate download speed
+      const currentTime = Date.now();
+      const timeDiff = (currentTime - download.lastTime) / 1000; // seconds
+      if (timeDiff > 0) {
+        download.speed = (download.receivedBytes - download.lastBytes) / timeDiff;
+        download.lastBytes = download.receivedBytes;
+        download.lastTime = currentTime;
+      }
+      
+      // Send progress update to renderer
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('download-progress', download);
+      }
+    });
+    
+    // Listen for download completion
+    item.on('done', (event, state) => {
+      const download = downloads.get(downloadId);
+      if (!download) return;
+      
+      download.state = state;
+      download.receivedBytes = item.getReceivedBytes();
+      
+      // Send completion event to renderer
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('download-completed', download);
+      }
+      
+      // Remove from active downloads after a delay
+      setTimeout(() => {
+        downloads.delete(downloadId);
+      }, 5000);
+    });
   });
 }
 
@@ -229,16 +397,16 @@ ipcMain.handle("restart-app", () => {
 ipcMain.handle("get-system-audio-sources", async () => {
   try {
     const sources = await desktopCapturer.getSources({
-      types: ['audio'],
-      thumbnailSize: { width: 0, height: 0 }
+      types: ["audio"],
+      thumbnailSize: { width: 0, height: 0 },
     });
     return sources.map(source => ({
       id: source.id,
       name: source.name,
-      appIcon: source.appIcon
+      appIcon: source.appIcon,
     }));
   } catch (error) {
-    console.error('Error getting system audio sources:', error);
+    console.error("Error getting system audio sources:", error);
     return [];
   }
 });
@@ -246,22 +414,22 @@ ipcMain.handle("get-system-audio-sources", async () => {
 ipcMain.handle("start-system-audio-capture", async (event, sourceId) => {
   try {
     const sources = await desktopCapturer.getSources({
-      types: ['audio'],
-      thumbnailSize: { width: 0, height: 0 }
+      types: ["audio"],
+      thumbnailSize: { width: 0, height: 0 },
     });
-    
+
     const audioSource = sources.find(source => source.id === sourceId);
     if (!audioSource) {
-      throw new Error('Audio source not found');
+      throw new Error("Audio source not found");
     }
-    
+
     // Return the source information for the renderer to use
     return {
       success: true,
-      source: audioSource
+      source: audioSource,
     };
   } catch (error) {
-    console.error('Error starting system audio capture:', error);
+    console.error("Error starting system audio capture:", error);
     return { success: false, error: error.message };
   }
 });
@@ -269,21 +437,21 @@ ipcMain.handle("start-system-audio-capture", async (event, sourceId) => {
 ipcMain.handle("get-default-audio-device", async () => {
   try {
     const sources = await desktopCapturer.getSources({
-      types: ['audio'],
-      thumbnailSize: { width: 0, height: 0 }
+      types: ["audio"],
+      thumbnailSize: { width: 0, height: 0 },
     });
-    
+
     // Return the first available audio source (usually default system audio)
     if (sources.length > 0) {
       return {
         success: true,
-        source: sources[0]
+        source: sources[0],
       };
     } else {
-      return { success: false, error: 'No audio sources found' };
+      return { success: false, error: "No audio sources found" };
     }
   } catch (error) {
-    console.error('Error getting default audio device:', error);
+    console.error("Error getting default audio device:", error);
     return { success: false, error: error.message };
   }
 });
@@ -295,7 +463,9 @@ ipcMain.handle("is-window-maximized", () => {
   return false;
 });
 
-app.whenReady().then(createWindow);
+app.whenReady().then(() => {
+  createWindow();
+});
 
 app.on("window-all-closed", () => {
   if (server) {

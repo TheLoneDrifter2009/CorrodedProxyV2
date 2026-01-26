@@ -28,10 +28,13 @@ document.addEventListener("DOMContentLoaded", () => {
   if (nav) {
     const themeId = localStorage.getItem("theme");
     let LogoUrl = "/assets/media/favicon/main.png";
-    if (themeId === "Inverted") {
-      LogoUrl = "/assets/media/favicon/main-inverted.png";
-    }
     if (themeId === "Default") {
+      LogoUrl = "/assets/media/favicon/main.png";
+    }
+    if (themeId === "Lavender") {
+      LogoUrl = "/assets/media/favicon/main.png";
+    }
+    if (themeId === "LightBlue") {
       LogoUrl = "/assets/media/favicon/main.png";
     }
     const html = `
@@ -54,8 +57,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const themeEle = document.createElement("link");
   themeEle.rel = "stylesheet";
   const themes = {
-    Inverted: "/assets/css/themes/inverted.css?v=00",
     Default: "/assets/css/themes/default.css?v=00",
+    Lavender: "/assets/css/themes/lavender.css?v=00",
+    LightBlue: "/assets/css/themes/lightblue.css?v=00",
   };
 
   if (themes[themeid]) {
@@ -72,8 +76,9 @@ document.addEventListener("DOMContentLoaded", () => {
 // Function to switch themes dynamically without restart
 function switchTheme(themeName) {
   const themes = {
-    Inverted: "/assets/css/themes/inverted.css?v=00",
     Default: "/assets/css/themes/default.css?v=00",
+    Lavender: "/assets/css/themes/lavender.css?v=00",
+    LightBlue: "/assets/css/themes/lightblue.css?v=00",
   };
 
   // Remove existing theme stylesheets
@@ -113,9 +118,11 @@ function updateNavLogo(themeName) {
   const navImg = document.getElementById("INImg");
   if (navImg) {
     let LogoUrl = "/assets/media/favicon/main.png";
-    if (themeName === "Inverted") {
-      LogoUrl = "/assets/media/favicon/main-inverted.png";
-    } else if (themeName === "Default") {
+    if (themeName === "Default") {
+      LogoUrl = "/assets/media/favicon/main.png";
+    } else if (themeName === "Lavender") {
+      LogoUrl = "/assets/media/favicon/main.png";
+    } else if (themeName === "LightBlue") {
       LogoUrl = "/assets/media/favicon/main.png";
     }
     navImg.src = LogoUrl;

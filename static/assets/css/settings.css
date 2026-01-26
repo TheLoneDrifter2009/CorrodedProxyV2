@@ -260,11 +260,15 @@ select {
 }
 
 .default-theme {
-   background-image: url("/./assets/media/background/full-main.png");
+   background: linear-gradient(135deg, #4caf50, #45a049);
 }
 
-.inverted-theme {
-   background-image: url("/./assets/media/background/full-inverted.png");
+.lavender-theme {
+   background: linear-gradient(135deg, #be9bff, #b388ff);
+}
+
+.lightblue-theme {
+   background: linear-gradient(135deg, #64b5f6, #42a5f5);
 }
 
 

@@ -6,6 +6,7 @@
    --background-color: #222; /* Main Background Color */
    --background-input: #4545459e; /* Input Field Background Color */
    --background-column: #353535; /* Background for Apps Container */
+   --background-color-secondary: #333; /* Secondary Background Color */
    --background-settings: #2a2a2a; /* Settings Card Background */
    --background-buttons: #333; /* Button Background Color */
    --tab-active-background: #444; /* Accent Color for Tabs */
@@ -19,4 +20,6 @@
    --text-placeholder: #aaa; /* Placeholder Text Color */
    /* Other Variables */
    --tab-hover: #333; /* Tab Color on Hover */
+   --particle-color: #4caf50; /* Particle System Color (Green) */
+   --theme-preview-color: #4caf50; /* Theme Preview Color */
 }

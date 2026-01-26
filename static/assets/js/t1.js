@@ -2,6 +2,9 @@
 window.addEventListener("load", () => {
   navigator.serviceWorker.register("../sw.js?v=2025-04-15", { scope: "/a/" });
 
+  // Initialize download management
+  initializeDownloads();
+
   // Search history functionality
   const form = document.getElementById("fv");
   const input = document.getElementById("iv");
@@ -68,7 +71,7 @@ window.addEventListener("load", () => {
 
         const removeBtn = document.createElement("span");
         removeBtn.className = "search-history-remove";
-        removeBtn.innerHTML = "&#10005;";
+        removeBtn.innerHTML = '<i class="fa-solid fa-close"></i>';
         removeBtn.onclick = e => {
           e.stopPropagation();
           removeFromSearchHistory(item);
@@ -178,24 +181,47 @@ document.addEventListener("DOMContentLoaded", event => {
   const iframeContainer = document.getElementById("frame-container");
   let tabCounter = 1;
   addTabButton.addEventListener("click", () => {
+    // Clear sessionStorage to prevent inheriting previous tab's URL
+    sessionStorage.removeItem("URL");
+    sessionStorage.removeItem("GoUrl");
     createNewTab();
     Load();
   });
   function createNewTab() {
     const newTab = document.createElement("li");
     const tabTitle = document.createElement("span");
+    const tabFavicon = document.createElement("img");
     const newIframe = document.createElement("iframe");
-    newIframe.sandbox = "allow-same-origin allow-scripts allow-forms allow-pointer-lock allow-modals allow-orientation-lock allow-presentation allow-storage-access-by-user-activation";
+    newIframe.sandbox = "allow-same-origin allow-scripts allow-forms allow-pointer-lock allow-modals allow-orientation-lock allow-presentation allow-storage-access-by-user-activation allow-top-navigation-by-user-activation allow-downloads";
     // When Top Navigation is not allowed links with the "top" value will be entirely blocked, if we allow Top Navigation it will overwrite the tab, which is obviously not wanted.
+    
+    // Setup favicon
+    tabFavicon.className = "tab-favicon";
+    tabFavicon.src = "/favicon.png";
+    tabFavicon.width = 16;
+    tabFavicon.height = 16;
+    tabFavicon.style.marginRight = "6px";
+    
     tabTitle.textContent = `New Tab`;
     tabTitle.className = "t";
     newTab.dataset.tabId = tabCounter;
     newTab.addEventListener("click", switchTab);
     newTab.setAttribute("draggable", true);
+    
+    // Add middle-click support
+    newTab.addEventListener("mousedown", (e) => {
+      if (e.button === 1) { // Middle mouse button
+        e.preventDefault();
+        closeTab(e);
+      }
+    });
+    
     const closeButton = document.createElement("button");
     closeButton.classList.add("close-tab");
-    closeButton.innerHTML = "&#10005;";
+    closeButton.innerHTML = '<i class="fa-solid fa-close"></i>';
     closeButton.addEventListener("click", closeTab);
+    
+    newTab.appendChild(tabFavicon);
     newTab.appendChild(tabTitle);
     newTab.appendChild(closeButton);
     tabList.appendChild(newTab);
@@ -211,17 +237,45 @@ document.addEventListener("DOMContentLoaded", event => {
     newIframe.dataset.tabId = tabCounter;
     newIframe.classList.add("active");
     newIframe.addEventListener("load", () => {
-      const title = newIframe.contentDocument.title;
-      if (title.length <= 1) {
-        tabTitle.textContent = "Tab";
-      } else {
-        tabTitle.textContent = title;
-      }
-      newIframe.contentWindow.open = url => {
-        sessionStorage.setItem("URL", `/a/${__uv$config.encodeUrl(url)}`);
-        createNewTab();
+      updateTabTitle(newIframe, tabTitle);
+      updateTabFavicon(newIframe, newTab);
+      
+      // Handle navigation and redirects within iframe
+      newIframe.contentWindow.addEventListener('click', (e) => {
+        const link = e.target.closest('a');
+        if (link?.href) {
+          // Check if it's an external link that should open in new tab
+          if (link.target === '_blank' || e.ctrlKey || e.metaKey) {
+            e.preventDefault();
+            sessionStorage.setItem("URL", `/a/${__uv$config.encodeUrl(link.href)}`);
+            createNewTab();
+            return;
+          }
+        }
+      });
+      
+      newIframe.contentWindow.open = (url, target, features) => {
+        if (target === '_blank' || features) {
+          sessionStorage.setItem("URL", `/a/${__uv$config.encodeUrl(url)}`);
+          createNewTab();
+        } else {
+          // Navigate in current iframe
+          newIframe.src = `/a/${__uv$config.encodeUrl(url)}`;
+          newIframe.dataset.tabUrl = url;
+        }
         return null;
       };
+      
+      // Monitor for title changes
+      const observer = new MutationObserver(() => {
+        updateTabTitle(newIframe, tabTitle);
+      });
+      observer.observe(newIframe.contentDocument.head, { 
+        childList: true, 
+        subtree: true,
+        characterData: true 
+      });
+      
       if (newIframe.contentDocument.documentElement.outerHTML.trim().length > 0) {
         Load();
       }
@@ -258,6 +312,78 @@ document.addEventListener("DOMContentLoaded", event => {
     iframeContainer.appendChild(newIframe);
     tabCounter += 1;
   }
+  
+  function updateTabTitle(iframe, titleElement) {
+    try {
+      const title = iframe.contentDocument.title;
+      if (title && title.trim().length > 0) {
+        titleElement.textContent = title.trim();
+      } else {
+        const url = iframe.src || iframe.dataset.tabUrl || "";
+        if (url.includes("/home")) {
+          titleElement.textContent = "New Tab";
+        } else if (url.includes("/config")) {
+          titleElement.textContent = "Settings";
+        } else {
+          titleElement.textContent = "Untitled";
+        }
+      }
+    } catch (e) {
+      // Fallback for cross-origin or other errors
+      const url = iframe.src || iframe.dataset.tabUrl || "";
+      if (url.includes("/home")) {
+        titleElement.textContent = "New Tab";
+      } else if (url.includes("/config")) {
+        titleElement.textContent = "Settings";
+      } else {
+        titleElement.textContent = "Loading...";
+      }
+    }
+  }
+  
+  function updateTabFavicon(iframe, tabElement) {
+    try {
+      const favicon = tabElement.querySelector('.tab-favicon');
+      if (!favicon) return;
+      
+      // Try to get favicon from the page
+      let faviconUrl = null;
+      
+      // Check for link rel="icon"
+      const iconLink = iframe.contentDocument.querySelector('link[rel="icon"], link[rel="shortcut icon"]');
+      if (iconLink && iconLink.href) {
+        faviconUrl = iconLink.href;
+      }
+      
+      // If no favicon found, try default favicon.ico
+      if (!faviconUrl) {
+        try {
+          const pageUrl = new URL(iframe.src);
+          faviconUrl = `${pageUrl.origin}/favicon.ico`;
+        } catch (e) {
+          // Invalid URL, use default
+        }
+      }
+      
+      // Update favicon if found
+      if (faviconUrl) {
+        favicon.src = faviconUrl;
+        favicon.onerror = () => {
+          // Fallback to default favicon on error
+          favicon.src = "/favicon.png";
+        };
+      } else {
+        favicon.src = "/favicon.png";
+      }
+    } catch (e) {
+      // Fallback for cross-origin or other errors
+      const favicon = tabElement.querySelector('.tab-favicon');
+      if (favicon) {
+        favicon.src = "/favicon.png";
+      }
+    }
+  }
+  
   function closeTab(event) {
     event.stopPropagation();
     const tabId = event.target.closest("li").dataset.tabId;
@@ -319,11 +445,13 @@ document.addEventListener("DOMContentLoaded", event => {
   let dragTab = null;
   tabList.addEventListener("dragstart", event => {
     dragTab = event.target;
+    dragTab.classList.add("dragging");
   });
   tabList.addEventListener("dragover", event => {
     event.preventDefault();
-    const targetTab = event.target;
-    if (targetTab.tagName === "LI" && targetTab !== dragTab) {
+    const targetTab = event.target.closest("li");
+    if (targetTab && targetTab !== dragTab) {
+      targetTab.classList.add("drag-over");
       const targetIndex = Array.from(tabList.children).indexOf(targetTab);
       const dragIndex = Array.from(tabList.children).indexOf(dragTab);
       if (targetIndex < dragIndex) {
@@ -333,10 +461,53 @@ document.addEventListener("DOMContentLoaded", event => {
       }
     }
   });
+  tabList.addEventListener("dragleave", event => {
+    const targetTab = event.target.closest("li");
+    if (targetTab) {
+      targetTab.classList.remove("drag-over");
+    }
+  });
   tabList.addEventListener("dragend", () => {
+    if (dragTab) {
+      dragTab.classList.remove("dragging");
+    }
+    document.querySelectorAll(".drag-over").forEach(tab => {
+      tab.classList.remove("drag-over");
+    });
     dragTab = null;
   });
   createNewTab();
+  
+  // Tab overflow handling
+  function checkTabOverflow() {
+    const leftSideNav = document.querySelector(".left-side-nav");
+    const tabs = tabList.querySelectorAll("li");
+    
+    if (tabs.length > 0) {
+      const firstTab = tabs[0];
+      const lastTab = tabs[tabs.length - 1];
+      
+      // Check if tabs are overflowing
+      const isOverflowing = tabList.scrollWidth > tabList.clientWidth;
+      
+      if (isOverflowing) {
+        // Ensure active tab is visible
+        const activeTab = tabList.querySelector("li.active");
+        if (activeTab) {
+          activeTab.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        }
+      }
+    }
+  }
+  
+  // Check overflow when tabs are added/removed
+  const observer = new MutationObserver(() => {
+    setTimeout(checkTabOverflow, 100);
+  });
+  observer.observe(tabList, { childList: true });
+  
+  // Check overflow on window resize
+  window.addEventListener("resize", checkTabOverflow);
 
   // Window controls
   const minimizeBtn = document.getElementById("minimize-button");
@@ -541,7 +712,6 @@ function goBack() {
   const activeIframe = document.querySelector("#frame-container iframe.active");
   if (activeIframe) {
     activeIframe.contentWindow.history.back();
-    iframe.src = activeIframe.src;
     Load();
   } else {
     console.error("No active iframe found");
@@ -552,7 +722,6 @@ function goForward() {
   const activeIframe = document.querySelector("#frame-container iframe.active");
   if (activeIframe) {
     activeIframe.contentWindow.history.forward();
-    iframe.src = activeIframe.src;
     Load();
   } else {
     console.error("No active iframe found");
@@ -602,4 +771,260 @@ function decodeXor(input) {
       .map((char, ind) => (ind % 2 ? String.fromCharCode(char.charCodeAt(Number.NaN) ^ 2) : char))
       .join("") + (search.length ? `?${search.join("?")}` : "")
   );
+}
+
+// Download Management System
+function initializeDownloads() {
+  if (!window.electronAPI) {
+    console.log('Electron API not available, downloads disabled');
+    return;
+  }
+  
+  console.log('Initializing download system...');
+  
+  // Create download bar if it doesn't exist
+  createDownloadBar();
+  
+  // Set up download event listeners
+  try {
+    window.electronAPI.onDownloadStarted((download) => {
+      console.log('Download started:', download);
+      addDownloadItem(download);
+    });
+    
+    window.electronAPI.onDownloadProgress((download) => {
+      console.log('Download progress:', download);
+      updateDownloadProgress(download);
+    });
+    
+    window.electronAPI.onDownloadCompleted((download) => {
+      console.log('Download completed:', download);
+      completeDownload(download);
+    });
+    
+    // Listen for tab close request when download starts
+    window.electronAPI.onCloseDownloadingTab(() => {
+      console.log('Closing downloading tab...');
+      closeActiveTab();
+    });
+  } catch (error) {
+    console.error('Error setting up download listeners:', error);
+  }
+}
+
+function createDownloadBar() {
+  // Check if download bar already exists
+  if (document.getElementById('download-bar')) {
+    console.log('Download bar already exists');
+    return;
+  }
+  
+  const navBar = document.querySelector('.nav-bar');
+  if (!navBar) {
+    console.error('Navigation bar not found, cannot create download bar');
+    return;
+  }
+  
+  console.log('Creating download bar...');
+  
+  const downloadBar = document.createElement('div');
+  downloadBar.id = 'download-bar';
+  downloadBar.className = 'download-bar';
+  downloadBar.innerHTML = `
+    <div class="download-bar-header">
+      <span class="download-bar-title">Downloads</span>
+      <button class="download-bar-toggle" onclick="toggleDownloadBar()">
+        <i class="fas fa-chevron-down"></i>
+      </button>
+    </div>
+    <div class="download-list" id="download-list"></div>
+  `;
+  
+  // Insert download bar after the navigation bar
+  navBar.parentNode.insertBefore(downloadBar, navBar.nextSibling);
+  console.log('Download bar created successfully');
+}
+
+function addDownloadItem(download) {
+  console.log('Adding download item:', download);
+  
+  const downloadList = document.getElementById('download-list');
+  if (!downloadList) {
+    console.error('Download list not found');
+    return;
+  }
+  
+  const downloadItem = document.createElement('div');
+  downloadItem.className = 'download-item';
+  downloadItem.id = `download-${download.id}`;
+  downloadItem.dataset.state = download.state || 'progressing';
+  
+  const progressPercent = download.totalBytes > 0 ? 
+    Math.round((download.receivedBytes / download.totalBytes) * 100) : 0;
+  
+  const statusIcon = download.state === 'completed' ? 'fa-check-circle' : 
+                     download.state === 'interrupted' ? 'fa-exclamation-circle' : 
+                     'fa-download';
+  
+  downloadItem.innerHTML = `
+    <div class="download-icon">
+      <i class="fas ${statusIcon}"></i>
+    </div>
+    <div class="download-content">
+      <div class="download-filename">${download.filename}</div>
+      <div class="download-status">
+        <span class="download-progress-text">${download.state === 'completed' ? 'Completed' : `${progressPercent}%`}</span>
+        <span class="download-speed">${download.state === 'completed' ? '' : formatSpeed(download.speed)}</span>
+      </div>
+      <div class="download-progress-bar">
+        <div class="download-progress-fill" style="width: ${progressPercent}%"></div>
+      </div>
+    </div>
+    <div class="download-actions">
+      <button class="download-cancel" onclick="cancelDownload(${download.id})" title="${download.state === 'completed' ? 'Remove' : 'Cancel'}">
+        <i class="fas ${download.state === 'completed' ? 'fa-times' : 'fa-times-circle'}"></i>
+      </button>
+    </div>
+  `;
+  
+  downloadList.appendChild(downloadItem);
+  
+  // Show download bar if hidden
+  const downloadBar = document.getElementById('download-bar');
+  if (downloadBar) {
+    downloadBar.classList.add('visible');
+    console.log('Download bar made visible');
+  } else {
+    console.error('Download bar not found when trying to show it');
+  }
+}
+
+function updateDownloadProgress(download) {
+  const downloadItem = document.getElementById(`download-${download.id}`);
+  if (!downloadItem) return;
+  
+  const progressPercent = download.totalBytes > 0 ? 
+    Math.round((download.receivedBytes / download.totalBytes) * 100) : 0;
+  
+  const progressText = downloadItem.querySelector('.download-progress-text');
+  const speedText = downloadItem.querySelector('.download-speed');
+  const progressFill = downloadItem.querySelector('.download-progress-fill');
+  
+  if (progressText) progressText.textContent = `${progressPercent}%`;
+  if (speedText) speedText.textContent = formatSpeed(download.speed);
+  if (progressFill) progressFill.style.width = `${progressPercent}%`;
+}
+
+function completeDownload(download) {
+  const downloadItem = document.getElementById(`download-${download.id}`);
+  if (!downloadItem) return;
+  
+  const progressText = downloadItem.querySelector('.download-progress-text');
+  const speedText = downloadItem.querySelector('.download-speed');
+  const progressFill = downloadItem.querySelector('.download-progress-fill');
+  const cancelButton = downloadItem.querySelector('.download-cancel');
+  
+  if (progressText) {
+    progressText.textContent = download.state === 'completed' ? 'Completed' : 'Failed';
+  }
+  if (speedText) speedText.textContent = '';
+  if (progressFill) progressFill.style.width = '100%';
+  
+  // Change cancel button to remove button
+  if (cancelButton) {
+    cancelButton.onclick = () => removeDownloadItem(download.id);
+    cancelButton.innerHTML = '<i class="fas fa-check"></i>';
+  }
+  
+  // Auto-remove completed downloads after 5 seconds
+  if (download.state === 'completed') {
+    setTimeout(() => {
+      removeDownloadItem(download.id);
+    }, 5000);
+  }
+}
+
+function removeDownloadItem(downloadId) {
+  const downloadItem = document.getElementById(`download-${downloadId}`);
+  if (downloadItem) {
+    downloadItem.remove();
+    
+    // Hide download bar if no more downloads
+    const downloadList = document.getElementById('download-list');
+    if (downloadList && downloadList.children.length === 0) {
+      const downloadBar = document.getElementById('download-bar');
+      if (downloadBar) {
+        downloadBar.classList.remove('visible');
+      }
+    }
+  }
+}
+
+function toggleDownloadBar() {
+  const downloadBar = document.getElementById('download-bar');
+  if (downloadBar) {
+    downloadBar.classList.toggle('collapsed');
+  }
+}
+
+function formatSpeed(bytesPerSecond) {
+  if (bytesPerSecond === 0) return '';
+  
+  const units = ['B/s', 'KB/s', 'MB/s', 'GB/s'];
+  let size = bytesPerSecond;
+  let unitIndex = 0;
+  
+  while (size >= 1024 && unitIndex < units.length - 1) {
+    size /= 1024;
+    unitIndex++;
+  }
+  
+  return `${size.toFixed(1)} ${units[unitIndex]}`;
+}
+
+function closeActiveTab() {
+  const activeTab = document.querySelector("#tab-list li.active");
+  const activeIframe = document.querySelector("#frame-container iframe.active");
+  
+  if (activeTab && activeIframe) {
+    console.log('Closing active tab:', activeTab.dataset.tabId);
+    
+    // Remove the tab and iframe
+    activeTab.remove();
+    activeIframe.remove();
+    
+    // Check if there are remaining tabs
+    const remainingTabs = Array.from(document.querySelectorAll("#tab-list li"));
+    if (remainingTabs.length === 0) {
+      // Create a new tab if all tabs are closed
+      createNewTab();
+    } else {
+      // Activate the next available tab
+      const nextTab = remainingTabs[remainingTabs.length - 1]; // Get the last tab
+      const nextIframe = document.querySelector(`#frame-container iframe[data-tab-id='${nextTab.dataset.tabId}']`);
+      
+      // Remove active class from all tabs and iframes
+      document.querySelectorAll("#tab-list li").forEach(tab => {
+        tab.classList.remove('active');
+      });
+      document.querySelectorAll("#frame-container iframe").forEach(iframe => {
+        iframe.classList.remove('active');
+      });
+      
+      // Add active class to the selected tab and iframe
+      nextTab.classList.add('active');
+      if (nextIframe) {
+        nextIframe.classList.add('active');
+        Load(); // Update URL bar
+      }
+    }
+  } else {
+    console.log('No active tab found to close');
+  }
+}
+
+function cancelDownload(downloadId) {
+  // Note: Electron doesn't provide a direct way to cancel downloads
+  // This would require additional implementation in the main process
+  removeDownloadItem(downloadId);
 }
