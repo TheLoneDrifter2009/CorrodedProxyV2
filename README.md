@@ -1,6 +1,6 @@
 **Version: 2.0.0**  
 **Author: VoltacceptYT, VoltaTECH**  
-**License: GPL-3.0-or-later**
+**License: CC-BY-NC-ND-4.0**
 
 > 🚀 **The New and Improved CorrodedProxy** - A powerful, feature-rich web proxy application designed for secure and private browsing with an elegant Electron desktop experience.
 
@@ -57,7 +57,7 @@
 
 ## 🚀 Installation & Usage
 
-Download the latest `windows.zip` from [GitHub](https://github.com/Voltarian-Technologies/CorrodedProxyV2/releases/latest).
+Download the latest `CorrodedProxy Setup 2.0.zip` from [GitHub](https://github.com/Voltarian-Technologies/CorrodedProxyV2/releases/latest).
 
 ---
 
@@ -93,7 +93,7 @@ Download the latest `windows.zip` from [GitHub](https://github.com/Voltarian-Tec
 
 ## 📄 License
 
-This project is licensed under the **GPL-3.0-or-later** License. See the [LICENSE](LICENSE) file for details.
+This project is licensed under the **CC-BY-NC-ND-4.0** (Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International) License. See the [LICENSE](LICENSE) file for details.
 
 ---
 

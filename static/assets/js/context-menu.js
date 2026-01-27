@@ -28,6 +28,106 @@ class ContextMenu {
         // Handle window resize to reposition menu if needed
         window.addEventListener('resize', () => this.hide());
         window.addEventListener('scroll', () => this.hide());
+        
+        // Ensure context menu works in iframes and different contexts
+        this.setupGlobalContextHandling();
+        
+        // Listen for messages from iframes
+        window.addEventListener('message', (e) => this.handleMessage(e));
+    }
+    
+    handleMessage(e) {
+        if (e.data && e.data.type === 'corroded-inspect') {
+            // Trigger devtools when iframe requests inspection
+            this.loadDevTools();
+        }
+    }
+    
+    setupGlobalContextHandling() {
+        // Try to set up context menu in iframes if possible
+        try {
+            const iframes = document.querySelectorAll('iframe');
+            iframes.forEach(iframe => {
+                try {
+                    const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                    if (iframeDoc && !iframeDoc.hasAttribute('data-context-menu-added')) {
+                        iframeDoc.setAttribute('data-context-menu-added', 'true');
+                        // Inject context menu into iframe if same origin
+                        if (iframe.contentWindow && iframe.contentWindow.location.origin === window.location.origin) {
+                            this.injectContextMenuIntoIframe(iframe.contentWindow);
+                        }
+                    }
+                } catch (e) {
+                    // Cross-origin iframe, cannot inject
+                }
+            });
+        } catch (e) {
+            console.warn('Could not setup context menu in iframes:', e);
+        }
+    }
+    
+    injectContextMenuIntoIframe(iframeWindow) {
+        try {
+            // Create a simple context menu for the iframe
+            const iframeDoc = iframeWindow.document;
+            const contextMenu = iframeDoc.createElement('div');
+            contextMenu.id = 'context-menu';
+            contextMenu.className = 'context-menu hidden';
+            contextMenu.innerHTML = `
+                <div class="context-menu-item" data-action="inspect">
+                    <i class="fas fa-magnifying-glass"></i>
+                    <span>Inspect</span>
+                </div>
+                <div class="context-menu-item" data-action="reload">
+                    <i class="fas fa-rotate-right"></i>
+                    <span>Reload</span>
+                </div>
+            `;
+            
+            // Add styles if not present
+            if (!iframeDoc.querySelector('#context-menu-styles')) {
+                const style = iframeDoc.createElement('style');
+                style.id = 'context-menu-styles';
+                style.textContent = `
+                    .context-menu { position: fixed; background: #2d2d2d; border: 1px solid #444; border-radius: 4px; padding: 4px 0; min-width: 150px; z-index: 999999; font-size: 12px; color: #ccc; }
+                    .context-menu-item { padding: 8px 16px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+                    .context-menu-item:hover { background: #0078d4; color: white; }
+                    .context-menu.hidden { display: none; }
+                    .context-menu-separator { height: 1px; background: #444; margin: 4px 0; }
+                `;
+                iframeDoc.head.appendChild(style);
+            }
+            
+            iframeDoc.body.appendChild(contextMenu);
+            
+            // Setup event handlers for iframe
+            iframeDoc.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                contextMenu.style.left = e.clientX + 'px';
+                contextMenu.style.top = e.clientY + 'px';
+                contextMenu.classList.remove('hidden');
+            });
+            
+            iframeDoc.addEventListener('click', () => {
+                contextMenu.classList.add('hidden');
+            });
+            
+            // Handle menu item clicks
+            contextMenu.querySelectorAll('.context-menu-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const action = item.dataset.action;
+                    if (action === 'inspect') {
+                        // Trigger parent's inspect
+                        window.parent.postMessage({ type: 'corroded-inspect' }, '*');
+                    } else if (action === 'reload') {
+                        iframeWindow.location.reload();
+                    }
+                    contextMenu.classList.add('hidden');
+                });
+            });
+        } catch (e) {
+            console.warn('Could not inject context menu into iframe:', e);
+        }
     }
 
     handleContextMenu(e) {
@@ -416,15 +516,15 @@ class ContextMenu {
                 <!-- Console toolbar -->
                 <div style="height: 24px; background: #2d2d2d; border-bottom: 1px solid #444; display: flex; align-items: center; padding: 0 8px;">
                     <div style="display: flex; gap: 8px; font-size: 11px;">
-                        <span style="color: #ccc; cursor: pointer;" onclick="document.getElementById('console-filter').value = '';">Clear</span>
+                        <span id="console-clear" style="color: #ccc; cursor: pointer;" onclick="window.corrodedDevTools.clearConsole()">Clear</span>
                         <span style="color: #666;">|</span>
-                        <span style="color: #ccc; cursor: pointer;" onclick="this.style.color = this.style.color === '#0078d4' ? '#ccc' : '#0078d4';">All</span>
+                        <span id="console-filter-all" style="color: #0078d4; cursor: pointer;" onclick="window.corrodedDevTools.setConsoleFilter('all')">All</span>
                         <span style="color: #666;">|</span>
-                        <span style="color: #ccc; cursor: pointer;" onclick="this.style.color = this.style.color === '#0078d4' ? '#ccc' : '#0078d4';">Errors</span>
+                        <span id="console-filter-errors" style="color: #ccc; cursor: pointer;" onclick="window.corrodedDevTools.setConsoleFilter('errors')">Errors</span>
                         <span style="color: #666;">|</span>
-                        <span style="color: #ccc; cursor: pointer;" onclick="this.style.color = this.style.color === '#0078d4' ? '#ccc' : '#0078d4';">Warnings</span>
+                        <span id="console-filter-warnings" style="color: #ccc; cursor: pointer;" onclick="window.corrodedDevTools.setConsoleFilter('warnings')">Warnings</span>
                         <span style="color: #666;">|</span>
-                        <span style="color: #ccc; cursor: pointer;" onclick="this.style.color = this.style.color === '#0078d4' ? '#ccc' : '#0078d4';">Info</span>
+                        <span id="console-filter-info" style="color: #ccc; cursor: pointer;" onclick="window.corrodedDevTools.setConsoleFilter('info')">Info</span>
                     </div>
                     <div style="margin-left: auto; display: flex; align-items: center; gap: 4px;">
                         <input id="console-filter" type="text" placeholder="Filter" style="background: #1e1e1e; border: 1px solid #444; color: #ccc; padding: 2px 6px; font-size: 10px; width: 100px; outline: none;">
@@ -435,14 +535,14 @@ class ContextMenu {
                 <div id="console-output" style="flex: 1; overflow-y: auto; padding: 8px; font-family: 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 12px; line-height: 1.4;">
                     <div style="color: #6a9955; margin-bottom: 4px;">// Corroded DevTools Console v1.0</div>
                     <div style="color: #6a9955; margin-bottom: 8px;">// Type JavaScript commands and press Enter to execute</div>
-                    <div style="color: #dcdcaa; margin-bottom: 4px;">> console.log('Welcome to Corroded DevTools!')</div>
+                    <div style="color: #dcdcaa; margin-bottom: 4px;">&gt; console.log('Welcome to Corroded DevTools!')</div>
                     <div style="color: #9cdcfe; margin-bottom: 8px; margin-left: 16px;">← "Welcome to Corroded DevTools!"</div>
                 </div>
                 
                 <!-- Console input -->
                 <div style="border-top: 1px solid #444; background: #252526;">
                     <div style="display: flex; align-items: stretch;">
-                        <div style="background: #2d2d2d; color: #ccc; padding: 8px 12px; font-family: monospace; font-size: 12px; border-right: 1px solid #444; display: flex; align-items: center;">></div>
+                        <div style="background: #2d2d2d; color: #ccc; padding: 8px 12px; font-family: monospace; font-size: 12px; border-right: 1px solid #444; display: flex; align-items: center;">&gt;</div>
                         <input id="console-input" type="text" placeholder="input goes here" style="flex: 1; background: transparent; border: none; color: #ccc; padding: 8px 12px; font-family: 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 12px; outline: none;">
                     </div>
                 </div>
@@ -520,14 +620,15 @@ class ContextMenu {
     generateFormattedElementsTree(element, level = 0) {
         if (!element) return '';
         
-        const indent = '    '.repeat(level); // 4 spaces per level for proper indentation
+        const indent = '    '.repeat(level);
         const tagName = element.tagName.toLowerCase();
         const id = element.id ? `#${element.id}` : '';
         const classes = element.className ? `.${element.className.split(' ').join('.')}` : '';
+        const elementSelector = `${tagName}${id}${classes}`;
         const elementId = `element-${tagName}-${id}-${classes}-${level}`.replace(/[^a-zA-Z0-9-]/g, '-');
         
         // Opening tag with proper formatting
-        let html = `<div class="element-item" id="${elementId}" onclick="window.corrodedDevTools.selectElement('${tagName}${id}${classes}', this, '${elementId}')">`;
+        let html = `<div class="element-item" id="${elementId}" onclick="window.corrodedDevTools.selectElement('${elementSelector}', this, '${elementId}')" title="Click to inspect this element">`;
         html += `${indent}<span class="element-tag">&lt;</span><span class="element-tag">${tagName}</span>`;
         
         if (id) {
@@ -537,12 +638,19 @@ class ContextMenu {
             html += `<span class="element-class">${classes}</span>`;
         }
         
-        // Add attributes if any
+        // Add key attributes if any
+        const importantAttrs = ['href', 'src', 'alt', 'title', 'type', 'name', 'value', 'placeholder'];
+        let hasImportantAttrs = false;
         if (element.attributes.length > 0) {
             for (let i = 0; i < element.attributes.length; i++) {
                 const attr = element.attributes[i];
-                if (attr.name !== 'id' && attr.name !== 'class') {
-                    html += `\n${indent}    <span class="element-attr">${attr.name}</span>=<span class="element-value">"${attr.value}"</span>`;
+                if (importantAttrs.includes(attr.name) && attr.value) {
+                    if (!hasImportantAttrs) {
+                        html += `\n${indent}    `;
+                        hasImportantAttrs = true;
+                    }
+                    const displayValue = attr.value.length > 20 ? attr.value.substring(0, 20) + '...' : attr.value;
+                    html += `<span class="element-attr">${attr.name}</span>=<span class="element-value">"${displayValue}"</span> `;
                 }
             }
         }
@@ -553,19 +661,19 @@ class ContextMenu {
         if (element.textContent && element.textContent.trim().length > 0 && element.textContent.trim().length < 50) {
             const textContent = element.textContent.trim();
             if (textContent && !element.children.length) {
-                html += `<div class="element-item" style="margin-left: ${level * 4 + 4}ch;">${indent}    <span class="element-text">"${textContent}"</span></div>`;
+                html += `<div class="element-item" style="margin-left: ${(level + 1) * 20}px; color: #6a9955; cursor: default;" title="Text content">${indent}    "${textContent}"</div>`;
             }
         }
         
         // Add children with proper indentation
         const children = Array.from(element.children);
-        children.forEach(child => {
-            html += this.generateFormattedElementsTree(child, level + 1);
-        });
-        
-        // Closing tag for elements with children
         if (children.length > 0) {
-            html += `<div class="element-item" onclick="window.corrodedDevTools.selectElement('${tagName}${id}${classes}', this, '${elementId}-close')">`;
+            children.forEach(child => {
+                html += this.generateFormattedElementsTree(child, level + 1);
+            });
+            
+            // Closing tag for elements with children
+            html += `<div class="element-item" style="margin-left: ${level * 20}px; cursor: default;">`;
             html += `${indent}<span class="element-tag">&lt;/</span><span class="element-tag">${tagName}</span><span class="element-tag">&gt;</span></div>`;
         }
         
@@ -744,6 +852,9 @@ class ContextMenu {
             const output = document.getElementById('console-output');
             
             if (input && output) {
+                // Initialize console message capture
+                this.setupConsoleCapture();
+                
                 input.addEventListener('keypress', (e) => {
                     if (e.key === 'Enter') {
                         const command = input.value.trim();
@@ -773,6 +884,91 @@ class ContextMenu {
                 input.focus();
             }
         }, 100);
+    }
+
+    setupConsoleCapture() {
+        // Store original console methods
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+        const originalInfo = console.info;
+        
+        // Override console methods to capture messages
+        console.log = (...args) => {
+            originalLog.apply(console, args);
+            this.addConsoleMessage('log', args);
+        };
+        
+        console.error = (...args) => {
+            originalError.apply(console, args);
+            this.addConsoleMessage('error', args);
+        };
+        
+        console.warn = (...args) => {
+            originalWarn.apply(console, args);
+            this.addConsoleMessage('warn', args);
+        };
+        
+        console.info = (...args) => {
+            originalInfo.apply(console, args);
+            this.addConsoleMessage('info', args);
+        };
+    }
+    
+    addConsoleMessage(type, args) {
+        const output = document.getElementById('console-output');
+        if (!output) return;
+        
+        const messageDiv = document.createElement('div');
+        const message = args.map(arg => {
+            if (typeof arg === 'object') {
+                return JSON.stringify(arg, null, 2);
+            }
+            return String(arg);
+        }).join(' ');
+        
+        let icon = '';
+        let color = '#d4d4d4';
+        
+        switch (type) {
+            case 'log':
+                icon = '<i class="fa-solid fa-chevron-right" style="color: #4ec9b0;"></i>';
+                break;
+            case 'error':
+                icon = '<i class="fa-solid fa-close" style="color: #f44747;"></i>';
+                color = '#f44747';
+                break;
+            case 'warn':
+                icon = '<i class="fa-solid fa-triangle-exclamation" style="color: #dcdcaa;"></i>';
+                color = '#dcdcaa';
+                break;
+            case 'info':
+                icon = '<i class="fa-solid fa-info" style="color: #569cd6;"></i>';
+                color = '#569cd6';
+                break;
+        }
+        
+        messageDiv.innerHTML = `${icon} <span style="color: ${color};">${message}</span>`;
+        output.appendChild(messageDiv);
+        output.scrollTop = output.scrollHeight;
+    }
+    
+    clearConsole() {
+        const output = document.getElementById('console-output');
+        if (output) {
+            output.innerHTML = '<div style="color: #6a9955; margin-bottom: 4px;">// Console cleared</div>';
+        }
+    }
+    
+    setConsoleFilter(filter) {
+        // Update filter button styles
+        document.querySelectorAll('[id^="console-filter-"]').forEach(btn => {
+            btn.style.color = '#ccc';
+        });
+        document.getElementById(`console-filter-${filter}`).style.color = '#0078d4';
+        
+        // TODO: Implement actual filtering logic
+        console.log(`Console filter set to: ${filter}`);
     }
 
     startNetworkMonitoring() {
@@ -839,18 +1035,55 @@ class ContextMenu {
             element.classList.add('active');
         }
         
+        // Find the actual DOM element from the selector
+        let actualElement = null;
+        try {
+            if (selector.startsWith('#')) {
+                actualElement = document.getElementById(selector.substring(1));
+            } else if (selector.includes('.')) {
+                const parts = selector.split('.');
+                const tagName = parts[0];
+                const classes = parts.slice(1).join('.');
+                actualElement = document.querySelector(`${tagName}.${classes}`);
+            } else {
+                actualElement = document.querySelector(selector);
+            }
+        } catch (e) {
+            console.warn('Could not find element:', selector);
+        }
+        
         const stylesPanel = document.getElementById('element-styles');
         if (stylesPanel) {
-            const computedStyles = window.getComputedStyle(element);
-            const styles = [];
-            
-            for (let i = 0; i < computedStyles.length; i++) {
-                const property = computedStyles[i];
-                const value = computedStyles.getPropertyValue(property);
-                styles.push(`<div><span style="color: #9cdcfe;">${property}:</span> <span style="color: #ce9178;">${value}</span>;</div>`);
+            if (actualElement) {
+                const computedStyles = window.getComputedStyle(actualElement);
+                const styles = [];
+                
+                // Add element info
+                styles.push(`<div style="color: #6a9955; margin-bottom: 10px; font-weight: bold;">Element: ${actualElement.tagName.toLowerCase()}${actualElement.id ? '#' + actualElement.id : ''}${actualElement.className ? '.' + actualElement.className.split(' ').join('.') : ''}</div>`);
+                
+                // Add computed styles
+                styles.push(`<div style="color: #ccc; margin-bottom: 5px; font-weight: bold;">Computed Styles:</div>`);
+                for (let i = 0; i < computedStyles.length && i < 30; i++) {
+                    const property = computedStyles[i];
+                    const value = computedStyles.getPropertyValue(property);
+                    if (value && value !== 'auto' && value !== 'normal' && value !== 'initial') {
+                        styles.push(`<div><span style="color: #9cdcfe;">${property}:</span> <span style="color: #ce9178;">${value}</span>;</div>`);
+                    }
+                }
+                
+                // Add element attributes
+                if (actualElement.attributes.length > 0) {
+                    styles.push(`<div style="color: #ccc; margin: 10px 0 5px 0; font-weight: bold;">Attributes:</div>`);
+                    for (let i = 0; i < actualElement.attributes.length; i++) {
+                        const attr = actualElement.attributes[i];
+                        styles.push(`<div><span style="color: #569cd6;">${attr.name}:</span> <span style="color: #ce9178;">"${attr.value}"</span></div>`);
+                    }
+                }
+                
+                stylesPanel.innerHTML = styles.join('');
+            } else {
+                stylesPanel.innerHTML = '<div style="color: #f44747;">Could not find the selected element in the DOM</div>';
             }
-            
-            stylesPanel.innerHTML = styles.slice(0, 20).join(''); // Show first 20 styles
         }
     }
 

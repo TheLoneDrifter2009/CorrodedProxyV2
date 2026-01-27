@@ -14,14 +14,12 @@
     "electron-dev": "electron . --dev",
     "build": "electron-builder",
     "build-win": "electron-builder --win",
-    "build-mac": "electron-builder --mac",
-    "build-linux": "electron-builder --linux",
     "format": "biome format --write .",
     "precommit": "pnpm run format && biome check --write .",
     "lint": "biome lint --write ."
   },
   "author": "VoltacceptYT, VoltaTECH",
-  "license": "GPL-3.0-or-later",
+  "license": "CC-BY-NC-ND-4.0",
   "dependencies": {
     "@nebula-services/bare-server-node": "^2.0.4",
     "adm-zip": "^0.5.16",
@@ -54,17 +52,17 @@
       "node_modules/**/*",
       "package.json"
     ],
-    "mac": {
-      "category": "public.app-category.utilities",
-      "target": "dmg"
-    },
     "win": {
-      "target": "dir",
+      "target": "nsis",
       "icon": "static/favicon.ico"
     },
-    "linux": {
-      "target": "AppImage",
-      "category": "Utility"
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
     },
     "npmRebuild": false,
     "nodeGypRebuild": false
