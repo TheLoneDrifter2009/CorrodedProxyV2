@@ -57,14 +57,14 @@
 
 ## 🚀 Installation & Usage
 
-Download the latest `CorrodedProxy Setup 2.0.zip` from [GitHub](https://github.com/Voltarian-Technologies/CorrodedProxyV2/releases/latest).
+Download the latest `Windows.zip` from [GitHub](https://github.com/Voltarian-Technologies/CorrodedProxyV2/releases/latest).
 
 ---
 
 ## 🎨 Themes & Customization
 
 ### Available Themes
-- **Default** - Classic CorrodedProxy styling
+- **Default** - Classic Green CorrodedProxy styling
 - **Lavender** - Purple-themed interface
 - **Light Blue** - Clean blue aesthetic
 
@@ -85,7 +85,6 @@ Download the latest `CorrodedProxy Setup 2.0.zip` from [GitHub](https://github.c
 - **Improved caching** system (30-day TTL)
 - **Better window management** with state persistence
 - **Enhanced security** with proper headers
-- **System audio capture** support
 - **Context menu** with inspector access
 - **Search history** functionality
 

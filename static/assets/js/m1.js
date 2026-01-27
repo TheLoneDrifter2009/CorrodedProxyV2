@@ -28,13 +28,16 @@ document.addEventListener("DOMContentLoaded", () => {
   if (nav) {
     const themeId = localStorage.getItem("theme");
     let LogoUrl = "/assets/media/favicon/main.png";
-    if (themeId === "Default") {
+    if (themeId === "Earth") {
       LogoUrl = "/assets/media/favicon/main.png";
     }
-    if (themeId === "Lavender") {
+    if (themeId === "Virellus") {
       LogoUrl = "/assets/media/favicon/main.png";
     }
-    if (themeId === "LightBlue") {
+    if (themeId === "Neptune") {
+      LogoUrl = "/assets/media/favicon/main.png";
+    }
+    if (themeId === "Mars") {
       LogoUrl = "/assets/media/favicon/main.png";
     }
     const html = `
@@ -57,9 +60,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const themeEle = document.createElement("link");
   themeEle.rel = "stylesheet";
   const themes = {
-    Default: "/assets/css/themes/default.css?v=00",
-    Lavender: "/assets/css/themes/lavender.css?v=00",
-    LightBlue: "/assets/css/themes/lightblue.css?v=00",
+    Earth: "/assets/css/themes/Earth.css?v=00",
+    Virellus: "/assets/css/themes/Virellus.css?v=00",
+    Neptune: "/assets/css/themes/Neptune.css?v=00",
+    Mars: "/assets/css/themes/Mars.css?v=00",
   };
 
   if (themes[themeid]) {
@@ -76,9 +80,10 @@ document.addEventListener("DOMContentLoaded", () => {
 // Function to switch themes dynamically without restart
 function switchTheme(themeName) {
   const themes = {
-    Default: "/assets/css/themes/default.css?v=00",
-    Lavender: "/assets/css/themes/lavender.css?v=00",
-    LightBlue: "/assets/css/themes/lightblue.css?v=00",
+    Earth: "/assets/css/themes/Earth.css?v=00",
+    Virellus: "/assets/css/themes/Virellus.css?v=00",
+    Neptune: "/assets/css/themes/Neptune.css?v=00",
+    Mars: "/assets/css/themes/Mars.css?v=00",
   };
 
   // Remove existing theme stylesheets
@@ -94,6 +99,7 @@ function switchTheme(themeName) {
     const themeEle = document.createElement("link");
     themeEle.rel = "stylesheet";
     themeEle.href = themes[themeName];
+    themeEle.id = "theme-css";
     document.head.appendChild(themeEle);
     
     // Update localStorage
@@ -118,11 +124,13 @@ function updateNavLogo(themeName) {
   const navImg = document.getElementById("INImg");
   if (navImg) {
     let LogoUrl = "/assets/media/favicon/main.png";
-    if (themeName === "Default") {
+    if (themeName === "Earth") {
       LogoUrl = "/assets/media/favicon/main.png";
-    } else if (themeName === "Lavender") {
+    } else if (themeName === "Virellus") {
       LogoUrl = "/assets/media/favicon/main.png";
-    } else if (themeName === "LightBlue") {
+    } else if (themeName === "Neptune") {
+      LogoUrl = "/assets/media/favicon/main.png";
+    } else if (themeName === "Mars") {
       LogoUrl = "/assets/media/favicon/main.png";
     }
     navImg.src = LogoUrl;

@@ -53,16 +53,8 @@
       "package.json"
     ],
     "win": {
-      "target": "nsis",
+      "target": "dir",
       "icon": "static/favicon.ico"
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowElevation": false,
-      "runAfterFinish": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
     },
     "npmRebuild": false,
     "nodeGypRebuild": false

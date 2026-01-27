@@ -38,22 +38,27 @@ document.addEventListener("DOMContentLoaded", () => {
 // Theme Selector
 document.addEventListener("DOMContentLoaded", () => {
   // Set active theme on page load
-  const currentTheme = localStorage.getItem("theme") || "Default";
+  const currentTheme = localStorage.getItem("theme") || "Earth";
   updateActiveTheme(currentTheme);
 });
 
 function themeChange(themeName) {
   console.log("Theme change triggered for:", themeName);
   
-  // Set theme
-  localStorage.setItem("theme", themeName);
-  
-  // Use the existing switchTheme function from m1.js
-  if (typeof switchTheme === 'function') {
-    switchTheme(themeName);
+  // Use the new theme manager
+  if (window.themeManager) {
+    window.themeManager.switchTheme(themeName);
+  } else if (typeof ThemeManager !== 'undefined') {
+    ThemeManager.changeTheme(themeName);
   } else {
-    // Fallback - reload page to apply theme
-    location.reload();
+    // Fallback - use existing switchTheme function
+    if (typeof switchTheme === 'function') {
+      switchTheme(themeName);
+    } else {
+      // Last resort - reload page to apply theme
+      localStorage.setItem("theme", themeName);
+      location.reload();
+    }
   }
   
   // Update active theme styling

@@ -259,16 +259,20 @@ select {
    border: 2px solid var(--background-buttons);
 }
 
-.default-theme {
+.earth-theme {
    background: linear-gradient(135deg, #4caf50, #45a049);
 }
 
-.lavender-theme {
+.virellus-theme {
    background: linear-gradient(135deg, #be9bff, #b388ff);
 }
 
-.lightblue-theme {
+.neptune-theme {
    background: linear-gradient(135deg, #64b5f6, #42a5f5);
+}
+
+.mars-theme {
+   background: linear-gradient(135deg, #F60A11, #d6090f);
 }
 
 

@@ -144,7 +144,7 @@ input {
 }
 
 .news-item {
-   background: rgba(30, 30, 30, 0.9);
+   background: var(--background-settings);
    border-radius: 16px;
    padding: 1.5rem;
    border: 1px solid rgba(255, 255, 255, 0.05);
@@ -160,7 +160,7 @@ input {
 .news-item:hover {
    transform: translateY(-4px);
    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
-   background: rgba(40, 40, 40, 0.95);
+   background: var(--background-color-secondary);
 }
 
 .news-item h3 {
@@ -262,7 +262,7 @@ input {
    text-align: center;
    padding: 2rem;
    font-family: "Poppins", sans-serif;
-   background: rgba(30, 30, 30, 0.9);
+   background: var(--background-settings);
    border-radius: 16px;
    border: 1px solid rgba(255, 255, 255, 0.05);
 }
