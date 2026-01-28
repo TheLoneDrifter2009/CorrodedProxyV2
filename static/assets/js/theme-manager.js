@@ -5,7 +5,8 @@ class ThemeManager {
       'Earth': '/assets/css/themes/Earth.css?v=00',
       'Virellus': '/assets/css/themes/Virellus.css?v=00',
       'Neptune': '/assets/css/themes/Neptune.css?v=00',
-      'Mars': '/assets/css/themes/Mars.css?v=00'
+      'Mars': '/assets/css/themes/Mars.css?v=00',
+      'Solar': '/assets/css/themes/Solar.css?v=00'
     };
     
     this.init();

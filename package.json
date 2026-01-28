@@ -12,8 +12,7 @@
     "start": "node index.js",
     "electron": "electron .",
     "electron-dev": "electron . --dev",
-    "build": "electron-builder",
-    "build-win": "electron-builder --win",
+    "build": "electron-builder --win",
     "format": "biome format --write .",
     "precommit": "pnpm run format && biome check --write .",
     "lint": "biome lint --write ."

@@ -275,6 +275,10 @@ select {
    background: linear-gradient(135deg, #F60A11, #d6090f);
 }
 
+.solar-theme {
+   background: linear-gradient(135deg, #FF9C00, #e58c00);
+}
+
 
 .theme-name {
    color: var(--text-primary);

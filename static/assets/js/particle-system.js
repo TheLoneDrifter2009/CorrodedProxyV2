@@ -114,35 +114,49 @@ class ParticleSystem3D {
   }
 
   getRandomColor() {
-    const currentTheme = localStorage.getItem('theme') || 'Default';
+    const currentTheme = localStorage.getItem('theme') || 'Earth';
     
-    // Predefined colors for each theme
+    // Theme colors based on CSS variables from the new theme system
     const themeColors = {
-      'Default': [
-        'rgba(76, 175, 80, 0.8)',
-        'rgba(56, 142, 60, 0.8)', 
-        'rgba(104, 159, 56, 0.8)',
-        'rgba(129, 199, 132, 0.8)',
-        'rgba(27, 94, 32, 0.8)'
+      'Earth': [
+        'rgba(58, 228, 116, 0.8)',   // --particle-color: #3ae474
+        'rgba(50, 209, 104, 0.8)',   // Slightly darker variant
+        'rgba(76, 234, 132, 0.8)',   // Lighter variant
+        'rgba(42, 188, 92, 0.8)',    // Darker variant
+        'rgba(86, 238, 140, 0.8)'    // Light variant
       ],
-      'Lavender': [
-        'rgba(190, 155, 255, 0.8)',
-        'rgba(179, 136, 255, 0.8)',
-        'rgba(209, 196, 233, 0.8)',
-        'rgba(149, 117, 205, 0.8)',
-        'rgba(126, 87, 194, 0.8)'
+      'Mars': [
+        'rgba(246, 10, 17, 0.8)',    // --particle-color: #F60A11
+        'rgba(214, 9, 15, 0.8)',     // Darker variant
+        'rgba(255, 50, 56, 0.8)',    // Lighter variant
+        'rgba(196, 8, 13, 0.8)',     // Much darker variant
+        'rgba(255, 100, 105, 0.8)'   // Much lighter variant
       ],
-      'LightBlue': [
-        'rgba(100, 181, 246, 0.8)',
-        'rgba(66, 165, 245, 0.8)',
-        'rgba(144, 202, 249, 0.8)',
-        'rgba(30, 136, 229, 0.8)',
-        'rgba(21, 101, 192, 0.8)'
+      'Neptune': [
+        'rgba(1, 157, 234, 0.8)',    // --particle-color: #019DEA
+        'rgba(0, 133, 214, 0.8)',     // Darker variant
+        'rgba(51, 167, 238, 0.8)',    // Lighter variant
+        'rgba(0, 117, 189, 0.8)',     // Much darker variant
+        'rgba(102, 177, 242, 0.8)'   // Much lighter variant
+      ],
+      'Virellus': [
+        'rgba(111, 95, 253, 0.8)',   // --particle-color: #6F5FFD
+        'rgba(90, 78, 232, 0.8)',     // Darker variant
+        'rgba(131, 115, 255, 0.8)',   // Lighter variant
+        'rgba(70, 60, 203, 0.8)',     // Much darker variant
+        'rgba(152, 135, 255, 0.8)'    // Much lighter variant
+      ],
+      'Solar': [
+        'rgba(255, 156, 0, 0.8)',     // --particle-color: #FF9C00
+        'rgba(230, 140, 0, 0.8)',     // Darker variant
+        'rgba(255, 171, 51, 0.8)',    // Lighter variant
+        'rgba(204, 125, 0, 0.8)',     // Much darker variant
+        'rgba(255, 191, 102, 0.8)'    // Much lighter variant
       ]
     };
     
-    // Get colors for current theme or fallback to default
-    const colors = themeColors[currentTheme] || themeColors['Default'];
+    // Get colors for current theme or fallback to Earth
+    const colors = themeColors[currentTheme] || themeColors['Earth'];
     return colors[Math.floor(Math.random() * colors.length)];
   }
 
@@ -208,16 +222,18 @@ class ParticleSystem3D {
 
   drawConnections() {
     const connectionDistance = 100;
-    const currentTheme = localStorage.getItem('theme') || 'Default';
+    const currentTheme = localStorage.getItem('theme') || 'Earth';
     
-    // Predefined connection colors for each theme
+    // Connection colors based on the new theme system
     const themeConnectionColors = {
-      'Default': 'rgba(76, 175, 80',
-      'Lavender': 'rgba(190, 155, 255',
-      'LightBlue': 'rgba(100, 181, 246'
+      'Earth': 'rgba(58, 228, 116',     // --particle-color: #3ae474
+      'Mars': 'rgba(246, 10, 17',      // --particle-color: #F60A11
+      'Neptune': 'rgba(1, 157, 234',   // --particle-color: #019DEA
+      'Virellus': 'rgba(111, 95, 253', // --particle-color: #6F5FFD
+      'Solar': 'rgba(255, 156, 0'      // --particle-color: #FF9C00
     };
     
-    const connectionColorBase = themeConnectionColors[currentTheme] || themeConnectionColors['Default'];
+    const connectionColorBase = themeConnectionColors[currentTheme] || themeConnectionColors['Earth'];
     
     for (let i = 0; i < this.particles.length; i++) {
       for (let j = i + 1; j < this.particles.length; j++) {

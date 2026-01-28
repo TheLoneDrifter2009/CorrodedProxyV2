@@ -578,7 +578,14 @@ document.addEventListener("DOMContentLoaded", event => {
   let isDragging = false;
 
   if (dragArea) {
-    dragArea.addEventListener("mousedown", () => {
+    dragArea.addEventListener("mousedown", (e) => {
+      // Check if the click is on an interactive element or within iframe bounds
+      if (e.target.closest('.window-controls') || 
+          e.target.closest('.left-side-nav') || 
+          e.target.closest('#settings-btn')) {
+        return; // Don't start drag if clicking on interactive elements
+      }
+      
       isDragging = true;
       if (window.electronAPI) {
         window.electronAPI.startDrag();
@@ -594,8 +601,16 @@ document.addEventListener("DOMContentLoaded", event => {
       }
     });
 
-    document.addEventListener("mousemove", () => {
+    document.addEventListener("mousemove", (e) => {
       if (isDragging && window.electronAPI) {
+        // Stop dragging if mouse enters iframe area
+        if (e.target.closest('iframe')) {
+          isDragging = false;
+          if (window.electronAPI) {
+            window.electronAPI.stopDrag();
+          }
+          return;
+        }
         // The actual dragging is handled by Electron's built-in functionality
         // when we call startDrag(), so we don't need to manually move the window here
       }

@@ -40,6 +40,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (themeId === "Mars") {
       LogoUrl = "/assets/media/favicon/main.png";
     }
+    if (themeId === "Solar") {
+      LogoUrl = "/assets/media/favicon/main.png";
+    }
     const html = `
       <div id="icon-container">
         <a class="icon" href="/./home"><img alt="nav" id="INImg" src="${LogoUrl}"/></a>
@@ -64,6 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
     Virellus: "/assets/css/themes/Virellus.css?v=00",
     Neptune: "/assets/css/themes/Neptune.css?v=00",
     Mars: "/assets/css/themes/Mars.css?v=00",
+    Solar: "/assets/css/themes/Solar.css?v=00",
   };
 
   if (themes[themeid]) {
@@ -84,6 +88,7 @@ function switchTheme(themeName) {
     Virellus: "/assets/css/themes/Virellus.css?v=00",
     Neptune: "/assets/css/themes/Neptune.css?v=00",
     Mars: "/assets/css/themes/Mars.css?v=00",
+    Solar: "/assets/css/themes/Solar.css?v=00",
   };
 
   // Remove existing theme stylesheets
@@ -131,6 +136,8 @@ function updateNavLogo(themeName) {
     } else if (themeName === "Neptune") {
       LogoUrl = "/assets/media/favicon/main.png";
     } else if (themeName === "Mars") {
+      LogoUrl = "/assets/media/favicon/main.png";
+    } else if (themeName === "Solar") {
       LogoUrl = "/assets/media/favicon/main.png";
     }
     navImg.src = LogoUrl;
