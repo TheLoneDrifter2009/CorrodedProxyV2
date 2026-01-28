@@ -128,41 +128,9 @@ async function loadMusic() {
     
   } catch (error) {
     console.error('Error loading music:', error);
-    // Fallback to mock data if API fails
-    const mockSongs = [
-      {
-        rank: 1,
-        title: "Blinding Lights",
-        artist: "The Weeknd",
-        artwork: "https://picsum.photos/seed/blinding lights/1024/1024.jpg",
-        url: "https://example.com/song1",
-        genre: "Pop",
-        releaseDate: "2020-03-20"
-      },
-      {
-        rank: 2,
-        title: "Shape of You",
-        artist: "Ed Sheeran",
-        artwork: "https://picsum.photos/seed/shape of you/1024/1024.jpg",
-        url: "https://example.com/song2",
-        genre: "Pop",
-        releaseDate: "2017-01-06"
-      },
-      {
-        rank: 3,
-        title: "Someone You Loved",
-        artist: "Lewis Capaldi",
-        artwork: "https://picsum.photos/seed/someone you loved/1024/1024.jpg",
-        url: "https://example.com/song3",
-        genre: "Pop",
-        releaseDate: "2018-11-08"
-      }
-    ];
-    allSongs = mockSongs;
-    currentIndex = 0;
-    musicContainer.innerHTML = '';
-    loadMoreSongs();
-    window.addEventListener('scroll', handleScroll);
+    // Show error message instead of fallback
+    const musicContainer = document.getElementById('news-container');
+    musicContainer.innerHTML = '<div class="news-loading">Error Loading Top Country Songs...</div>';
   }
 }
 
