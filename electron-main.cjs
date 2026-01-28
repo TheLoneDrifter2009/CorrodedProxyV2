@@ -16,6 +16,7 @@ let server;
 
 // Download management
 const downloads = new Map(); // Store active downloads
+const downloadItems = new Map(); // Store actual download items for cancellation
 let downloadIdCounter = 0;
 
 // Window state management
@@ -107,13 +108,25 @@ function saveWindowState() {
   const bounds = mainWindow.getBounds();
   const isMaximized = mainWindow.isMaximized();
 
-  windowState = {
-    width: bounds.width,
-    height: bounds.height,
-    x: bounds.x,
-    y: bounds.y,
-    isMaximized: isMaximized,
-  };
+  if (isMaximized) {
+    // When maximized, only save the maximized state, not the size
+    windowState = {
+      width: windowState.width || 1200,  // Keep previous width
+      height: windowState.height || 800, // Keep previous height
+      x: windowState.x,                  // Keep previous x position
+      y: windowState.y,                  // Keep previous y position
+      isMaximized: true,
+    };
+  } else {
+    // When not maximized, save the actual bounds
+    windowState = {
+      width: bounds.width,
+      height: bounds.height,
+      x: bounds.x,
+      y: bounds.y,
+      isMaximized: false,
+    };
+  }
 
   try {
     fs.writeFileSync(windowStatePath, JSON.stringify(windowState, null, 2));
@@ -260,6 +273,7 @@ function setupDownloadHandlers(session) {
     };
     
     downloads.set(downloadId, download);
+    downloadItems.set(downloadId, item); // Store the actual download item
     
     // Send initial download started event to renderer
     if (mainWindow && !mainWindow.isDestroyed()) {
@@ -305,6 +319,7 @@ function setupDownloadHandlers(session) {
       // Remove from active downloads after a delay
       setTimeout(() => {
         downloads.delete(downloadId);
+        downloadItems.delete(downloadId);
       }, 5000);
     });
   });
@@ -568,6 +583,29 @@ ipcMain.handle("get-discord-rpc-status", () => {
     enabled: rpcClient !== null,
     ready: rpcReady
   };
+});
+
+ipcMain.handle("cancel-download", async (event, downloadId) => {
+  try {
+    const downloadItem = downloadItems.get(downloadId);
+    if (downloadItem && !downloadItem.isDestroyed()) {
+      downloadItem.cancel();
+      downloads.delete(downloadId);
+      downloadItems.delete(downloadId);
+      
+      // Send cancellation event to renderer
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('download-cancelled', { id: downloadId });
+      }
+      
+      return { success: true };
+    } else {
+      return { success: false, error: 'Download not found or already completed' };
+    }
+  } catch (error) {
+    console.error('Error cancelling download:', error);
+    return { success: false, error: error.message };
+  }
 });
 
 app.whenReady().then(() => {

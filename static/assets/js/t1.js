@@ -810,6 +810,11 @@ function initializeDownloads() {
       completeDownload(download);
     });
     
+    window.electronAPI.onDownloadCancelled((download) => {
+      console.log('Download cancelled:', download);
+      removeDownloadItem(download.id);
+    });
+    
     // Listen for tab close request when download starts
     window.electronAPI.onCloseDownloadingTab(() => {
       console.log('Closing downloading tab...');
@@ -1032,7 +1037,23 @@ function closeActiveTab() {
 }
 
 function cancelDownload(downloadId) {
-  // Note: Electron doesn't provide a direct way to cancel downloads
-  // This would require additional implementation in the main process
-  removeDownloadItem(downloadId);
+  console.log('Cancelling download:', downloadId);
+  
+  // Call the main process to cancel the download
+  window.electronAPI.cancelDownload(downloadId)
+    .then(result => {
+      if (result.success) {
+        console.log('Download cancelled successfully');
+        // The UI will be updated by the download-cancelled event listener
+      } else {
+        console.error('Failed to cancel download:', result.error);
+        // Fallback: just remove the UI element
+        removeDownloadItem(downloadId);
+      }
+    })
+    .catch(error => {
+      console.error('Error cancelling download:', error);
+      // Fallback: just remove the UI element
+      removeDownloadItem(downloadId);
+    });
 }

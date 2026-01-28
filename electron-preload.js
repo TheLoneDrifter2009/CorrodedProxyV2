@@ -33,6 +33,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   setDiscordRpcEnabled: (enabled) => ipcRenderer.invoke('set-discord-rpc-enabled', enabled),
   getDiscordRpcStatus: () => ipcRenderer.invoke('get-discord-rpc-status'),
   
+  // Download management
+  cancelDownload: (downloadId) => ipcRenderer.invoke('cancel-download', downloadId),
+  
   // Context menu functionality
   savePage: () => ipcRenderer.invoke('save-page'),
   showContextMenu: (x, y) => ipcRenderer.invoke('show-context-menu', { x, y }),
@@ -51,6 +54,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('download-completed', (event, download) => callback(download));
   },
   
+  onDownloadCancelled: (callback) => {
+    ipcRenderer.on('download-cancelled', (event, download) => callback(download));
+  },
+  
   onCloseDownloadingTab: (callback) => {
     ipcRenderer.on('close-downloading-tab', (event) => callback());
   },
@@ -60,6 +67,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.removeAllListeners('download-started');
     ipcRenderer.removeAllListeners('download-progress');
     ipcRenderer.removeAllListeners('download-completed');
+    ipcRenderer.removeAllListeners('download-cancelled');
     ipcRenderer.removeAllListeners('close-downloading-tab');
   }
 });
