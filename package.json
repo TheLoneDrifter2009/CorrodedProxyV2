@@ -10,6 +10,7 @@
   "main": "electron-main.cjs",
   "scripts": {
     "start": "node index.js",
+    "server": "node server.js",
     "electron": "electron .",
     "electron-dev": "electron . --dev",
     "build": "electron-builder --win",
@@ -46,6 +47,7 @@
     "files": [
       "electron-main.cjs",
       "electron-preload.js",
+      "server.js",
       "config.js",
       "static/**/*",
       "node_modules/**/*",
