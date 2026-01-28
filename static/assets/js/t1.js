@@ -734,29 +734,37 @@ if (navigator.userAgent.includes("Chrome")) {
 }
 function Load() {
   const activeIframe = document.querySelector("#frame-container iframe.active");
-  if (activeIframe && activeIframe.contentWindow.document.readyState === "complete") {
-    const website = activeIframe.contentWindow.document.location.href;
-    if (website.includes("/a/")) {
-      const websitePath = website.replace(window.location.origin, "").replace("/a/", "");
-      localStorage.setItem("decoded", websitePath);
-      const decodedValue = decodeXor(websitePath);
-      document.getElementById("iv").value = decodedValue;
-    } else if (website.includes("/a/q/")) {
-      const websitePath = website.replace(window.location.origin, "").replace("/a/q/", "");
-      const decodedValue = decodeXor(websitePath);
-      localStorage.setItem("decoded", websitePath);
-      document.getElementById("iv").value = decodedValue;
-    } else {
-      const websitePath = website.replace(window.location.origin, "");
-      // Display corroded://settings for /config path
-      if (websitePath === "/config") {
-        document.getElementById("iv").value = "corroded://settings";
-      } else if (websitePath === "/home") {
-        document.getElementById("iv").value = "";
+  if (activeIframe) {
+    // Only update URL bar if the iframe has finished loading
+    if (activeIframe.contentWindow && activeIframe.contentWindow.document.readyState === "complete") {
+      const website = activeIframe.contentWindow.document.location.href;
+      if (website.includes("/a/")) {
+        const websitePath = website.replace(window.location.origin, "").replace("/a/", "");
+        localStorage.setItem("decoded", websitePath);
+        const decodedValue = decodeXor(websitePath);
+        document.getElementById("iv").value = decodedValue;
+      } else if (website.includes("/a/q/")) {
+        const websitePath = website.replace(window.location.origin, "").replace("/a/q/", "");
+        const decodedValue = decodeXor(websitePath);
+        localStorage.setItem("decoded", websitePath);
+        document.getElementById("iv").value = decodedValue;
       } else {
-        document.getElementById("iv").value = websitePath;
+        const websitePath = website.replace(window.location.origin, "");
+        // Display corroded://settings for /config path
+        if (websitePath === "/config") {
+          document.getElementById("iv").value = "corroded://settings";
+        } else if (websitePath === "/home") {
+          document.getElementById("iv").value = "";
+        } else {
+          document.getElementById("iv").value = websitePath;
+        }
+        localStorage.setItem("decoded", websitePath);
       }
-      localStorage.setItem("decoded", websitePath);
+    } else {
+      // If tab is still loading, preserve its intended URL from dataset
+      if (activeIframe.dataset.tabUrl) {
+        document.getElementById("iv").value = activeIframe.dataset.tabUrl;
+      }
     }
   }
 }
