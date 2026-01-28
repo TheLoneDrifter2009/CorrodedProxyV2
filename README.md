@@ -13,7 +13,7 @@
 - **Frameless design** with custom window controls (minimize, maximize, close)
 - **Window state persistence** - remembers your window size, position, and maximized state
 - **Integrated server** - runs its own Express server internally
-- **Multi-platform support** - Windows, macOS, and Linux builds available
+- **Windows Support** - currently only supports Windows
 
 ### 🔒 **Secure Web Proxy**
 - **Bare server integration** using `@nebula-services/bare-server-node` for efficient proxying
@@ -26,7 +26,7 @@
 - **Responsive navigation** with back, forward, reload, and home buttons
 - **Smart search bar** with URL and search capability
 - **Context menu** with right-click actions (back, forward, reload, inspect, settings)
-- **Custom themes** - Default, Lavender, and Light Blue themes
+- **5 custom themes** - Earth, Virellus, Neptune, Mars, and Solar themes
 - **Particle system** for dynamic visual effects (optional)
 - **Font Awesome icons** throughout the interface
 
@@ -64,14 +64,14 @@ Download the latest `Windows.zip` from [GitHub](https://github.com/Voltarian-Tec
 ## 🎨 Themes & Customization
 
 ### Available Themes
-- **Default** - Classic Green CorrodedProxy styling
-- **Lavender** - Purple-themed interface
-- **Light Blue** - Clean blue aesthetic
+- **Earth** - Natural earth tones with organic styling
+- **Virellus** - Elegant green-themed interface
+- **Neptune** - Deep blue ocean-inspired design
+- **Mars** - Warm red and orange martian aesthetics
+- **Solar** - Bright yellow and orange solar theme
 
 ### Visual Effects
 - **Particle System** - Animated bouncing particles
-- **Smooth transitions** and hover effects
-- **Responsive design** for all screen sizes
 
 ---
 
@@ -80,7 +80,7 @@ Download the latest `Windows.zip` from [GitHub](https://github.com/Voltarian-Tec
 - **Complete Electron integration** with native desktop experience
 - **Discord Rich Presence** for social sharing
 - **Advanced download management** with progress tracking
-- **Multiple theme options** with live switching
+- **5 new theme options** with live switching (Earth, Virellus, Neptune, Mars, Solar)
 - **Particle system** for visual enhancement
 - **Improved caching** system (30-day TTL)
 - **Better window management** with state persistence
@@ -100,7 +100,6 @@ This project is licensed under the **CC-BY-NC-ND-4.0** (Creative Commons Attribu
 
 - **Issues**: Report bugs via GitHub Issues
 - **Discussions**: Join community discussions
-- **Documentation**: Check inline code comments
 
 ---
 
